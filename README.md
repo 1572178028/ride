@@ -2,7 +2,7 @@
 
 自驾带车，选择注明费用与开放条件的停车点，再换上自行车。本批目录包含75种道路方案、55条主线、51个片区、7个城市组。广州新增生物岛道路环线、大学城西南外环绿道往返与海鸥岛北段；停车出口、收费和通行以现场为准。
 
-生产网站为 [ride-b00.pages.dev](https://ride-b00.pages.dev/)，源仓库为 [1572178028/ride](https://github.com/1572178028/ride)。V3.3.39 已获授权准备发布；推送 `main` 可能触发既有生产部署，部署链路与网站更新仍须实际核验。
+生产网站为 [ride-b00.pages.dev](https://ride-b00.pages.dev/)，源仓库为 [1572178028/ride](https://github.com/1572178028/ride)。V3.3.39 已正式上线并完成生产页面核验；正常推送 `main` 会触发既有 Cloudflare Pages 部署。详见[部署记录](research/guangzhou-expansion-20261209/DEPLOYMENT.md)。
 
 原生HTML/CSS/JavaScript ES Modules，无框架、无运行时第三方依赖、无需打包；支持GitHub Pages项目子路径。
 

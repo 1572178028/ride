@@ -1,0 +1,168 @@
+{
+  "verified": 27,
+  "url": "https://ride-b00.pages.dev/#route=guangzhou-haiou-road",
+  "resources": [
+    {
+      "path": "assets/photos/guangzhou-haiou-island-road-reference.jpg",
+      "bytes": 209017,
+      "sha256": "5baf41930384cdcd1e6c75aecb98d5e1a64669c7f201b28e1fdda19a9f6cf22e",
+      "matches": true
+    },
+    {
+      "path": "assets/photos/guangzhou-university-an-outer-road.jpg",
+      "bytes": 462441,
+      "sha256": "6c0e7e7d97006d981a1fb79bfa4e180261c60a754e596d529ee7b45bf4064013",
+      "matches": true
+    },
+    {
+      "path": "assets/photos/guangzhou-bio-zonda-day-road.jpg",
+      "bytes": 603836,
+      "sha256": "734dffed846138c85f087ef28e6a850b56e01034681ebdaaa780c3dfc166f878",
+      "matches": true
+    },
+    {
+      "path": "assets/photos/guangzhou-university-melo-outer-road.jpg",
+      "bytes": 553612,
+      "sha256": "42cf8c97bb95cb3f150695e34c6af62e3e440dbf6d84880402e72e4d0eaa74a0",
+      "matches": true
+    },
+    {
+      "path": "assets/photos/guangzhou-university-science-center-20250623.jpg",
+      "bytes": 8470119,
+      "sha256": "b7ebc9488131edd775e46d698a9900431e5bf5ea5b96945165b10921bd3547da",
+      "matches": true
+    },
+    {
+      "path": "assets/photos/guangzhou-bio-zonda-night-sign.jpg",
+      "bytes": 423096,
+      "sha256": "8c22ae70943f9442db8be72b2f720150d6b7a4e46c06546e05ba2a67188c6daf",
+      "matches": true
+    },
+    {
+      "path": "assets/maps/guangzhou-haiou-road.png",
+      "bytes": 425463,
+      "sha256": "d13711e2355b836751011dd9f3d6a8a6b4ce6ba9a90baf9760da4d43b790e9c0",
+      "matches": true
+    },
+    {
+      "path": "assets/maps/guangzhou-university-outer-road.png",
+      "bytes": 675151,
+      "sha256": "98e254e4a60c83eee63c470ab9f5ec02f2b715730ecd7bc1f4c9008b02567b3e",
+      "matches": true
+    },
+    {
+      "path": "assets/maps/guangzhou-university-outer-road.svg",
+      "bytes": 942182,
+      "sha256": "7f20d879b240e045e55558259ca18c4014b05d2ee13727418da23603b47c03ea",
+      "matches": true
+    },
+    {
+      "path": "assets/maps/guangzhou-haiou-road.svg",
+      "bytes": 82568,
+      "sha256": "9ab5b52a384f36c86a316c3fc42b3d4db21f849977c80b4e4bf0de3e4e1b252c",
+      "matches": true
+    },
+    {
+      "path": "assets/maps/guangzhou-bio-island-road.svg",
+      "bytes": 167128,
+      "sha256": "8c9ca21e7b43f2eefc6bacdb37f1fbde362b2afbb574997a6510014e78512773",
+      "matches": true
+    },
+    {
+      "path": "src/data/routes/guangzhou-university.js",
+      "bytes": 19559,
+      "sha256": "3d79c71c161f88f1e13c027e8549bbce8f4ed0ecd890e35fb9b71ef4ce985da2",
+      "matches": true
+    },
+    {
+      "path": "src/data/routes/guangzhou-haiou.js",
+      "bytes": 11854,
+      "sha256": "a2ead515f9533596720d1e40df8fe78e03110f8e1d7498e9150e6fa735acb83a",
+      "matches": true
+    },
+    {
+      "path": "src/styles/index.css",
+      "bytes": 45,
+      "sha256": "ae1afc878bb224795114efafe25201e9a1c9a02b1b0844038c6440d61810eb5b",
+      "matches": true
+    },
+    {
+      "path": "src/data/routes/guangzhou-bio-island.js",
+      "bytes": 12880,
+      "sha256": "dabd8e860a32a25c2872a6ad2eaf8d1c2bdc1d046ecdd22a460459fbc41a8ae7",
+      "matches": true
+    },
+    {
+      "path": "assets/maps/guangzhou-bio-island-road.png",
+      "bytes": 427198,
+      "sha256": "2ea301b7f0bea570cbbd48eca740c63911466c9ce6caf02b101e3b68dddc02c9",
+      "matches": true
+    },
+    {
+      "path": "src/styles/tokens.css",
+      "bytes": 489,
+      "sha256": "7e82e48134d3714d57a1794fc6fede5ca39e4fb1fc50b01ef23a72865046b272",
+      "matches": true
+    },
+    {
+      "path": "src/styles/app.css",
+      "bytes": 50680,
+      "sha256": "77cb0f813c08266b6a8d97004f159e96a6dc9b2ebb0f48bdec3fecbccbdc6cb3",
+      "matches": true
+    },
+    {
+      "path": "src/features/routes/detail.js",
+      "bytes": 5945,
+      "sha256": "750488209e57686fa8cc7054ec55c9b7df02ec214f0954c0c504f47b7d51342a",
+      "matches": true
+    },
+    {
+      "path": "src/data/generated/paths.js",
+      "bytes": 526398,
+      "sha256": "347f79dedcfe745d484187bb5426601a6e3be8d6d71514d0bb3170bfd0a37b58",
+      "matches": true
+    },
+    {
+      "path": "src/data/generated/plans.js",
+      "bytes": 1775938,
+      "sha256": "4610d1ae8fc72ebe27c2c8d0f6c2527c797d8abc6435906fb85d3f085271fd03",
+      "matches": true
+    },
+    {
+      "path": "src/data/routes/index.js",
+      "bytes": 4076,
+      "sha256": "15b3446c457aa99d2209d4d09d1d8f79c4a2976c1aee06795adb90298a4eee2d",
+      "matches": true
+    },
+    {
+      "path": "src/data/index.js",
+      "bytes": 1161,
+      "sha256": "8c0387060e475561ed18c4243a0adb817f75a10bd0429a67c39c4e0919303c2c",
+      "matches": true
+    },
+    {
+      "path": "src/data/generated/maps.js",
+      "bytes": 19030263,
+      "sha256": "1c40a803f90cc85c3247a1eb87fb454f037f843cd9b30caff9af129d8f7e6231",
+      "matches": true
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 49,
+      "sha256": "b5f17ac9cfb0812f8fdafe24429ac3646e72ed923d2e45544c21c5f93d11e852",
+      "matches": true
+    },
+    {
+      "path": "version.json",
+      "bytes": 260,
+      "sha256": "d71a182b46b11c3cdf0ed4cbed69c53a4dddd84609a1197198cf01094b5c788d",
+      "matches": true
+    },
+    {
+      "path": "index.html",
+      "bytes": 16590,
+      "sha256": "dc196211d765318256e8f0f2d4f4cda032145068cfee62490c737ace7838a5c3",
+      "matches": true
+    }
+  ]
+}
