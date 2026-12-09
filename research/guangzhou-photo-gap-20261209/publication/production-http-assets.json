@@ -1,0 +1,26 @@
+[
+  {
+    "path": "assets/photos/guangzhou-bio-yaoyibai-xingdao-south-road.jpg",
+    "exit": 0,
+    "http": "200",
+    "bytes": 688525,
+    "sha256": "9c1deff0b03616048ececfce066a506d53d1276cdb852a4d7a47ab5af3ba31a6",
+    "matches": true
+  },
+  {
+    "path": "assets/photos/guangzhou-haiou-tan90-riverside-road.jpg",
+    "exit": 0,
+    "http": "200",
+    "bytes": 488742,
+    "sha256": "e8903dc1efc765d6ef54b69032d2741ca04a1943fcc6341303ba5707711b7969",
+    "matches": true
+  },
+  {
+    "path": "assets/photos/guangzhou-haiou-zouzou-shaded-curve.jpg",
+    "exit": 0,
+    "http": "200",
+    "bytes": 722185,
+    "sha256": "aa7ab78fd1240cd5ea41177828e573677c0419c7509415dbd16747dd0da37ec5",
+    "matches": true
+  }
+]

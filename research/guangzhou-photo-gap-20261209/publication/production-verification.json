@@ -1,0 +1,163 @@
+{
+  "url": "https://ride-b00.pages.dev/",
+  "verifiedAt": "2026-12-09T15:48:23.148Z",
+  "commit": "de7b98a1119908ae210f52b7ac7dab7a8826e88f",
+  "galleries": [
+    {
+      "width": 1440,
+      "id": "guangzhou-bio-island-road",
+      "title": "生物岛 · 星岛环路",
+      "photos": 3
+    },
+    {
+      "width": 1440,
+      "id": "guangzhou-university-outer-road",
+      "title": "大学城 · 西南外环绿道往返",
+      "photos": 3
+    },
+    {
+      "width": 1440,
+      "id": "guangzhou-haiou-road",
+      "title": "海鸥岛 · 游客中心北段往返",
+      "photos": 3
+    },
+    {
+      "width": 390,
+      "id": "guangzhou-bio-island-road",
+      "title": "生物岛 · 星岛环路",
+      "photos": 3
+    },
+    {
+      "width": 390,
+      "id": "guangzhou-university-outer-road",
+      "title": "大学城 · 西南外环绿道往返",
+      "photos": 3
+    },
+    {
+      "width": 390,
+      "id": "guangzhou-haiou-road",
+      "title": "海鸥岛 · 游客中心北段往返",
+      "photos": 3
+    }
+  ],
+  "checked": [
+    {
+      "width": 1440,
+      "id": "guangzhou-bio-yaoyibai-xingdao-south-road",
+      "dimensions": [
+        1080,
+        1440
+      ],
+      "author": "姚一白",
+      "source": "https://www.xiaohongshu.com/explore/6afc2609000000002b033afb"
+    },
+    {
+      "width": 1440,
+      "id": "guangzhou-haiou-tan90-riverside-road",
+      "dimensions": [
+        1080,
+        1440
+      ],
+      "author": "tan90",
+      "source": "https://www.xiaohongshu.com/explore/6af9b7990000000016030b58"
+    },
+    {
+      "width": 1440,
+      "id": "guangzhou-haiou-zouzou-shaded-curve",
+      "dimensions": [
+        1080,
+        1440
+      ],
+      "author": "爱自然的走走",
+      "source": "https://www.xiaohongshu.com/explore/6a899292000000002603b65e"
+    },
+    {
+      "width": 390,
+      "id": "guangzhou-bio-yaoyibai-xingdao-south-road",
+      "dimensions": [
+        1080,
+        1440
+      ],
+      "author": "姚一白",
+      "source": "https://www.xiaohongshu.com/explore/6afc2609000000002b033afb"
+    },
+    {
+      "width": 390,
+      "id": "guangzhou-haiou-tan90-riverside-road",
+      "dimensions": [
+        1080,
+        1440
+      ],
+      "author": "tan90",
+      "source": "https://www.xiaohongshu.com/explore/6af9b7990000000016030b58"
+    },
+    {
+      "width": 390,
+      "id": "guangzhou-haiou-zouzou-shaded-curve",
+      "dimensions": [
+        1080,
+        1440
+      ],
+      "author": "爱自然的走走",
+      "source": "https://www.xiaohongshu.com/explore/6a899292000000002603b65e"
+    }
+  ],
+  "verifiedResources": 9,
+  "resources": [
+    {
+      "path": "assets/photos/guangzhou-bio-yaoyibai-xingdao-south-road.jpg",
+      "bytes": 688525,
+      "sha256": "9c1deff0b03616048ececfce066a506d53d1276cdb852a4d7a47ab5af3ba31a6",
+      "matches": true
+    },
+    {
+      "path": "assets/photos/guangzhou-haiou-tan90-riverside-road.jpg",
+      "bytes": 488742,
+      "sha256": "e8903dc1efc765d6ef54b69032d2741ca04a1943fcc6341303ba5707711b7969",
+      "matches": true
+    },
+    {
+      "path": "assets/photos/guangzhou-haiou-zouzou-shaded-curve.jpg",
+      "bytes": 722185,
+      "sha256": "aa7ab78fd1240cd5ea41177828e573677c0419c7509415dbd16747dd0da37ec5",
+      "matches": true
+    },
+    {
+      "path": "src/data/routes/guangzhou-bio-island.js",
+      "bytes": 15140,
+      "sha256": "bfed690768f42a7ee9135299b9ab7d4328518de541cdc535fef4f909a434409a",
+      "matches": true
+    },
+    {
+      "path": "src/data/routes/guangzhou-haiou.js",
+      "bytes": 16542,
+      "sha256": "2d5c041976436cde04aa0c19673069d6420dedc184d5eb2982746b3e42096f06",
+      "matches": true
+    },
+    {
+      "path": "src/data/routes/guangzhou-university.js",
+      "bytes": 19559,
+      "sha256": "3d79c71c161f88f1e13c027e8549bbce8f4ed0ecd890e35fb9b71ef4ce985da2",
+      "matches": true
+    },
+    {
+      "path": "research/photo-licenses.json",
+      "bytes": 168853,
+      "sha256": "1774c7e00e00239479e7536176dda0b3cc48ada8c06d615dcc3c050c7c2f96f6",
+      "matches": true
+    },
+    {
+      "path": "version.json",
+      "bytes": 260,
+      "sha256": "d71a182b46b11c3cdf0ed4cbed69c53a4dddd84609a1197198cf01094b5c788d",
+      "matches": true
+    },
+    {
+      "path": "index.html",
+      "bytes": 16590,
+      "sha256": "dc196211d765318256e8f0f2d4f4cda032145068cfee62490c737ace7838a5c3",
+      "matches": true
+    }
+  ],
+  "errors": []
+}
