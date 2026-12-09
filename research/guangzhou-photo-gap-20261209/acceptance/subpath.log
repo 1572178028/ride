@@ -1,0 +1,11 @@
+
+> test:browser
+> node tests/browser-check.cjs
+
+Checking Guangzhou 1440 guangzhou-bio-island-road /ride
+Checking Guangzhou 1440 guangzhou-university-outer-road /ride
+Checking Guangzhou 1440 guangzhou-haiou-road /ride
+Checking Guangzhou 390 guangzhou-bio-island-road /ride
+Checking Guangzhou 390 guangzhou-university-outer-road /ride
+Checking Guangzhou 390 guangzhou-haiou-road /ride
+{"routes":75,"desktop":1440,"mobile":390,"errors":[]}

@@ -42,8 +42,15 @@ test('Guangzhou release metadata keeps the agreed version', () => {
 
 test('five Guangzhou social originals disclose the public noncommercial scope and rights uncertainty', () => {
   const registry = JSON.parse(fs.readFileSync('research/photo-licenses.json', 'utf8'));
-  const photos = ids.flatMap(id => routeFor(id).photos).filter(photo => photo.platform === 'xiaohongshu');
-  assert.equal(photos.length, 5);
+  const socialPhotos = ids.flatMap(id => routeFor(id).photos).filter(photo => photo.platform === 'xiaohongshu');
+  const originalIds = [
+    'guangzhou-bio-zonda-day-road', 'guangzhou-bio-zonda-night-sign',
+    'guangzhou-university-melo-outer-road', 'guangzhou-university-an-outer-road',
+    'guangzhou-haiou-island-road-reference',
+  ];
+  assert.equal(socialPhotos.length, 8);
+  const photos = socialPhotos.filter(photo => originalIds.includes(photo.id));
+  assert.deepEqual(photos.map(photo => photo.id), originalIds);
   for (const photo of photos) {
     assert.equal(photo.publicationStatus, 'user-authorized-public-noncommercial-reference');
     assert.equal(photo.usageScope, '用户授权在既有网站非商用公开展示');
@@ -167,7 +174,7 @@ test('An original is a third reference with an unverified University City locati
 test('new Guangzhou originals preserve their source, image bytes and limited route associations', () => {
   const expectations = [
     {
-      route: 'guangzhou-bio-island-road', missing: 1,
+      route: 'guangzhou-bio-island-road', missing: 0,
       photos: [
         { id: 'guangzhou-bio-zonda-day-road', author: 'Zonda', index: 1,
           source: 'https://www.xiaohongshu.com/explore/68fe157000000000070203ba',
@@ -179,16 +186,34 @@ test('new Guangzhou originals preserve their source, image bytes and limited rou
           score: [20, 35, 0, 20], bytes: 423096,
           sha256: '8c22ae70943f9442db8be72b2f720150d6b7a4e46c06546e05ba2a67188c6daf',
           date: /2025-10-26.*拍摄日期未知/, caption: /星岛环南路.*指路牌.*路口.*机位.*待核/, relation: /不能.*全程照明/ },
+        { id: 'guangzhou-bio-yaoyibai-xingdao-south-road', author: '姚一白', index: 1, imageCount: 1,
+          source: 'https://www.xiaohongshu.com/explore/6afc2609000000002b033afb',
+          score: [20, 35, 0, 20], bytes: 688525,
+          sha256: '9c1deff0b03616048ececfce066a506d53d1276cdb852a4d7a47ab5af3ba31a6',
+          date: /^原帖显示编辑于11-17广东（年份未注明），拍摄日期未知$/,
+          caption: /星岛环南路.*过街.*机位待核/, relation: /具体路口及相机位置未独立核实/ },
       ],
     },
     {
-      route: 'guangzhou-haiou-road', missing: 2,
+      route: 'guangzhou-haiou-road', missing: 0,
       photos: [
         { id: 'guangzhou-haiou-island-road-reference', author: '命运怎么就和我开玩笑', index: 3,
           source: 'https://www.xiaohongshu.com/explore/6a51d677000000000803cf4f',
           score: [20, 10, 10, 20], bytes: 209017,
           sha256: '5baf41930384cdcd1e6c75aecb98d5e1a64669c7f201b28e1fdda19a9f6cf22e',
           date: /07-11.*年份未注明.*拍摄日期未知/, caption: /整岛道路参考.*北段.*待核/, relation: /北段.*待核/ },
+        { id: 'guangzhou-haiou-tan90-riverside-road', author: 'tan90', index: 1, imageCount: 6,
+          source: 'https://www.xiaohongshu.com/explore/6af9b7990000000016030b58',
+          score: [20, 10, 10, 20], bytes: 488742,
+          sha256: 'e8903dc1efc765d6ef54b69032d2741ca04a1943fcc6341303ba5707711b7969',
+          date: /^原帖显示11-15广东（年份未注明），拍摄日期未知$/,
+          caption: /临江直道.*北段.*待核/, relation: /与本站游客中心北段的对应位置待核/ },
+        { id: 'guangzhou-haiou-zouzou-shaded-curve', author: '爱自然的走走', index: 3, imageCount: 18,
+          source: 'https://www.xiaohongshu.com/explore/6a899292000000002603b65e',
+          score: [20, 10, 10, 20], bytes: 722185,
+          sha256: 'aa7ab78fd1240cd5ea41177828e573677c0419c7509415dbd16747dd0da37ec5',
+          date: /^原帖显示编辑于08-23（年份未注明），拍摄日期未知$/,
+          caption: /树荫弯道.*北段.*待核/, relation: /与本站游客中心北段的对应位置待核/ },
       ],
     },
   ];
@@ -199,6 +224,7 @@ test('new Guangzhou originals preserve their source, image bytes and limited rou
     assert.deepEqual(route.photos.map(photo => photo.id), group.photos.map(photo => photo.id));
     assert.equal(route.photoTarget, 3);
     assert.equal(route.photoMissing, group.missing);
+    assert.equal(route.photoGap, '');
     for (const expected of group.photos) {
       const photo = route.photos.find(item => item.id === expected.id);
       assert.deepEqual(photo, registry.find(item => item.id === expected.id));
@@ -214,8 +240,18 @@ test('new Guangzhou originals preserve their source, image bytes and limited rou
       assert.equal(photo.downloadDate, '2026-12-09');
       assert.deepEqual([photo.pixelWidth, photo.pixelHeight], [1080, 1440]);
       assert.equal(photo.referenceOnly, true);
-      assert.equal(photo.publicationStatus, 'user-authorized-public-noncommercial-reference');
-      assert.equal(photo.usageScope, '用户授权在既有网站非商用公开展示');
+      if (expected.imageCount) {
+        assert.equal(photo.sourceImageCount, expected.imageCount);
+        assert.equal(photo.publicationStatus, 'user-authorized-public-noncommercial-reference');
+        assert.equal(photo.usageScope, '用户授权在既有网站非商用公开展示');
+        assert.match(photo.relation, /用户授权本站非商用公开展示；原作者版权，未注明开放许可，未确认获得原作者授权/);
+        assert.match(photo.relation, /不证明当前路况/);
+        assert.equal(photo.byteLength, expected.bytes);
+        assert.equal(photo.sha256, expected.sha256);
+      } else {
+        assert.equal(photo.publicationStatus, 'user-authorized-public-noncommercial-reference');
+        assert.equal(photo.usageScope, '用户授权在既有网站非商用公开展示');
+      }
       assert.equal(photo.license, '原作者版权，未注明开放许可');
       assert.equal(photo.licenseUrl, undefined);
       assert.match(photo.date, expected.date);
@@ -230,7 +266,7 @@ test('new Guangzhou originals preserve their source, image bytes and limited rou
       hashes.add(hash);
     }
   }
-  assert.equal(hashes.size, 3);
+  assert.equal(hashes.size, 6);
 });
 
 test('Guangzhou geometry follows directed OSM edges, node restrictions and measured length', () => {

@@ -656,6 +656,10 @@ const server = http.createServer((req, res) => {
       'guangzhou-bio-zonda-night-sign': { author: 'Zonda', dimensions: [1080, 1440], score: 75,
         source: 'https://www.xiaohongshu.com/explore/68fe157000000000070203ba',
         caption: /星岛环南路指路牌路口参考.*机位待核/, relation: /不能证明全程照明/ },
+      'guangzhou-bio-yaoyibai-xingdao-south-road': { author: '姚一白', dimensions: [1080, 1440], score: 75,
+        source: 'https://www.xiaohongshu.com/explore/6afc2609000000002b033afb',
+        caption: /星岛环南路.*过街.*机位待核/,
+        relation: /具体路口及相机位置未独立核实.*照片不证明当前路况。用户授权本站非商用公开展示；原作者版权，未注明开放许可，未确认获得原作者授权/ },
       'guangzhou-university-science-center-20250623': { author: 'Jasonjiang.1998', dimensions: [4000, 3000], score: 80,
         source: 'https://commons.wikimedia.org/wiki/File:Aerial_View,_Guangdong_Science_Center_Section,_HEMC_Outer_Loop_West_Road_20250623.jpg',
         license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
@@ -669,11 +673,19 @@ const server = http.createServer((req, res) => {
       'guangzhou-haiou-island-road-reference': { author: '命运怎么就和我开玩笑', dimensions: [1080, 1440], score: 60,
         source: 'https://www.xiaohongshu.com/explore/6a51d677000000000803cf4f',
         caption: /整岛道路参考.*北段对应位置待核/, relation: /本站北段的对应位置待核/ },
+      'guangzhou-haiou-tan90-riverside-road': { author: 'tan90', dimensions: [1080, 1440], score: 60,
+        source: 'https://www.xiaohongshu.com/explore/6af9b7990000000016030b58',
+        caption: /临江直道.*北段.*待核/,
+        relation: /游客中心北段的对应位置待核.*照片不证明当前路况。用户授权本站非商用公开展示；原作者版权，未注明开放许可，未确认获得原作者授权/ },
+      'guangzhou-haiou-zouzou-shaded-curve': { author: '爱自然的走走', dimensions: [1080, 1440], score: 60,
+        source: 'https://www.xiaohongshu.com/explore/6a899292000000002603b65e',
+        caption: /树荫弯道.*北段.*待核/,
+        relation: /游客中心北段的对应位置待核.*照片不证明当前路况。用户授权本站非商用公开展示；原作者版权，未注明开放许可，未确认获得原作者授权/ },
     };
     const guangzhouGalleryIds = {
-      'guangzhou-bio-island-road': ['guangzhou-bio-zonda-day-road', 'guangzhou-bio-zonda-night-sign'],
+      'guangzhou-bio-island-road': ['guangzhou-bio-zonda-day-road', 'guangzhou-bio-zonda-night-sign', 'guangzhou-bio-yaoyibai-xingdao-south-road'],
       'guangzhou-university-outer-road': ['guangzhou-university-science-center-20250623', 'guangzhou-university-melo-outer-road', 'guangzhou-university-an-outer-road'],
-      'guangzhou-haiou-road': ['guangzhou-haiou-island-road-reference'],
+      'guangzhou-haiou-road': ['guangzhou-haiou-island-road-reference', 'guangzhou-haiou-tan90-riverside-road', 'guangzhou-haiou-zouzou-shaded-curve'],
     };
     for (const target of [page, mobile]) {
       await target.selectOption('#city-filter', 'all');

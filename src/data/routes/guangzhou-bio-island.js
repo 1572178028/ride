@@ -186,11 +186,51 @@ export default [
           "visual": 20,
           "reason": "原帖、作者及图片序号可追溯；路牌明确显示星岛环南路与螺旋二路，本方案经过星岛环南路。没有取得GPX，具体机位是否就在正式线上未核；道路、路缘、标线和自行车清晰可见。"
         }
+      },
+      {
+        "id": "guangzhou-bio-yaoyibai-xingdao-south-road",
+        "group": "guangzhou-bio-island",
+        "routeIds": [
+          "guangzhou-bio-island-road"
+        ],
+        "kind": "road",
+        "storage": "local",
+        "src": "assets/photos/guangzhou-bio-yaoyibai-xingdao-south-road.jpg",
+        "caption": "星岛环南路过街处道路参考（具体机位待核）",
+        "title": "久违的生物岛爽骑",
+        "source": "https://www.xiaohongshu.com/explore/6afc2609000000002b033afb",
+        "author": "姚一白",
+        "date": "原帖显示编辑于11-17广东（年份未注明），拍摄日期未知",
+        "checked": "2026-12-09",
+        "assessmentDate": "2026-12-09",
+        "license": "原作者版权，未注明开放许可",
+        "sourceType": "social-original-image",
+        "platform": "xiaohongshu",
+        "sourceImageIndex": 1,
+        "sourceImageCount": 1,
+        "downloadDate": "2026-12-09",
+        "pixelWidth": 1080,
+        "pixelHeight": 1440,
+        "byteLength": 688525,
+        "sha256": "9c1deff0b03616048ececfce066a506d53d1276cdb852a4d7a47ab5af3ba31a6",
+        "modification": "原样复制，未裁剪、重绘、放大或移除原图内容。",
+        "referenceOnly": true,
+        "publicationStatus": "user-authorized-public-noncommercial-reference",
+        "usageScope": "用户授权在既有网站非商用公开展示",
+        "relation": "图中有星岛环南路路牌，具体路口及相机位置未独立核实。橙白过街铺装和朝向与既有白天行进图及夜间指路牌图不同。照片不证明当前路况。用户授权本站非商用公开展示；原作者版权，未注明开放许可，未确认获得原作者授权。",
+        "verification": "主 Agent 经用户授权在正常 Chrome 中通过原生界面打开原帖、查看第1/1张并下载JPEG。实现进程逐张目视本地原图，核对像素、字节数和SHA-256。",
+        "matchAssessment": {
+          "source": 20,
+          "location": 35,
+          "track": 0,
+          "visual": 20,
+          "reason": "原帖、作者和第1/1张可追溯。路牌写明本方案经过的星岛环南路，具体路口及机位待核。未取得GPX，不以同一块路牌计行程分。原图清楚展示道路、箭头、40标记和过街铺装。"
+        }
       }
     ],
     "photoTarget": 3,
-    "photoMissing": 1,
-    "photoGap": "道路图目标3张，仍待补1张。已展示图片含关联参考，详见评分依据。",
+    "photoMissing": 0,
+    "photoGap": "",
     "subtitle": "水墨园东侧出发，沿星岛环南路、环北路的公共道路返回。",
     "duration": "约30–50分钟（不含停留）",
     "level": "休闲 · 城市道路",
