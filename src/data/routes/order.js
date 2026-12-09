@@ -71,4 +71,7 @@ export default [
   "nanjing-wuxiangshan-road",
   "nanjing-laoshan-qizhen",
   "nanjing-huanglongxian-road",
+  "guangzhou-bio-island-road",
+  "guangzhou-university-outer-road",
+  "guangzhou-haiou-road",
 ];

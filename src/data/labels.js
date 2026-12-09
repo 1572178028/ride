@@ -6,8 +6,12 @@ export default {
     shaoxing: "绍兴",
     jinhua: "金华",
     nanjing: "南京",
+    guangzhou: "广州",
   },
   regions: {
+    "guangzhou-bio-island": "海珠 · 生物岛",
+    "guangzhou-university": "番禺 · 大学城",
+    "guangzhou-haiou": "番禺 · 海鸥岛",
     "nanjing-wuxiangshan": "溧水 · 无想山外围",
     "nanjing-laoshan": "浦口 · 老山七珍线",
     "nanjing-huanglongxian": "江宁 · 黄龙岘茶谷路",

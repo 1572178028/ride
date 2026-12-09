@@ -6,6 +6,7 @@ const { ROUTES } = require('../src/data/index.js');
 const {navCity}=require('../src/shared/navigation.js');
 const routeLookup = Object.fromEntries(ROUTES.map(r => [r.id, r]));
 const basePath = process.env.RIDE_TEST_BASE_PATH || '';
+const screenshotDir = process.env.RIDE_TEST_SCREENSHOT_DIR || require('node:os').tmpdir();
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const server = http.createServer((req, res) => {
   const requested = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -25,11 +26,35 @@ const server = http.createServer((req, res) => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, reducedMotion: 'reduce', acceptDownloads: true });
     watch(page); await page.goto(url); await page.waitForSelector('.route-card');
     assert.equal(await page.evaluate(() => innerWidth), 1440);
-    assert.equal(await page.locator('.route-card').count(), 48);
-    assert.equal(await page.locator('#total-plans').innerText(), '72');
-    assert.equal(await page.locator('#total-parking').innerText(), '53');
+    assert.equal(await page.locator('.route-card').count(), 51);
+    assert.equal(await page.locator('#total-plans').innerText(), '75');
+    assert.equal(await page.locator('#total-parking').innerText(), '56');
     const ids = ROUTES.map(r => r.id);
     const select = async (p, id) => { await p.evaluate(id => { location.hash = 'route=' + id; }, id); await p.waitForFunction(title => document.querySelector('#selected-heading h2').textContent === title, routeLookup[id].title); };
+    const readyImage = async (target, image, { scroll = false } = {}) => {
+      if (scroll) await image.scrollIntoViewIfNeeded({ timeout: 15000 });
+      else await image.evaluate(img => { img.loading = 'eager'; });
+      const handle = await image.elementHandle({ timeout: 15000 });
+      try {
+        await target.waitForFunction(img => img.isConnected && img.complete && img.naturalWidth > 0, handle, { timeout: 15000 });
+        return await image.evaluate(async img => {
+          let timer;
+          try {
+            await Promise.race([
+              img.decode(),
+              new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Image decode timed out: ' + img.src)), 15000); }),
+            ]);
+            return [img.naturalWidth, img.naturalHeight];
+          } finally { clearTimeout(timer); }
+        });
+      } finally { await handle.dispose(); }
+    };
+    const readyImages = async (target, images) => {
+      await images.evaluateAll(items => { for (const img of items) img.loading = 'eager'; });
+      const dimensions = [];
+      for (let i = 0, count = await images.count(); i < count; i++) dimensions.push(await readyImage(target, images.nth(i)));
+      return dimensions;
+    };
     await page.selectOption('#region-filter','xianghu');
     assert.equal(await page.locator('.route-card').count(),1);
     assert.equal(await page.locator('.variant-picker button').count(),5);
@@ -40,7 +65,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('#route-detail .photo-open').count(),id==='xianghu-hegong'?3:['xianghu-color','xianghu-two-lakes'].includes(id)?5:0);
     }
     await page.locator('#selected-heading').scrollIntoViewIfNeeded();
-    await page.screenshot({path:'/private/tmp/ride-unified-xianghu-desktop.png'});
+    await page.screenshot({path:screenshotDir + '/ride-unified-xianghu-desktop.png'});
     await page.selectOption('#region-filter','all');
     await page.selectOption('#region-filter','wengjin');
     assert.equal(await page.locator('.route-card').count(),1);
@@ -52,17 +77,12 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('#route-detail .photo-open').count(),3);
     }
     await page.locator('#route-detail .route-photos').scrollIntoViewIfNeeded();
-    await page.evaluate(async () => {
-      for (const img of document.querySelectorAll('#route-detail .photo-open img')) {
-        img.loading = 'eager';
-        await img.decode();
-      }
-    });
-    await page.screenshot({path:'/private/tmp/ride-photo-wengjin-desktop.png'});
+    await readyImages(page, page.locator('#route-detail .photo-open img'));
+    await page.screenshot({path:screenshotDir + '/ride-photo-wengjin-desktop.png'});
     await page.locator('#route-detail .photo-open').first().click();
-    await page.evaluate(async () => { await document.querySelector('#photo-dialog img').decode(); });
+    await readyImage(page, page.locator('#photo-dialog img'));
     assert.ok((await page.locator('#photo-dialog').innerText()).includes('具体拍摄段未标明'));
-    await page.screenshot({path:'/private/tmp/ride-photo-wengjin-modal.png'});
+    await page.screenshot({path:screenshotDir + '/ride-photo-wengjin-modal.png'});
     await page.keyboard.press('Escape');
     await page.selectOption('#region-filter','all');
     await page.selectOption('#city-filter','hangzhou');
@@ -78,9 +98,9 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('#selected-heading h2').innerText(),routeLookup[id].title);
     }
     await page.locator('#selected-heading').scrollIntoViewIfNeeded();
-    await page.screenshot({path:'/private/tmp/ride-unified-westlake-desktop.png'});
+    await page.screenshot({path:screenshotDir + '/ride-unified-westlake-desktop.png'});
     await page.locator('#map-container').scrollIntoViewIfNeeded();
-    await page.screenshot({path:'/private/tmp/ride-unified-westlake-map.png'});
+    await page.screenshot({path:screenshotDir + '/ride-unified-westlake-map.png'});
     await page.selectOption('#region-filter','all');await page.selectOption('#city-filter','all');
     await page.evaluate(() => {location.hash='route=westlake-20261018';});
     await page.waitForFunction(()=>location.hash==='#route=westlake-hills-loop');
@@ -100,7 +120,7 @@ const server = http.createServer((req, res) => {
       await page.locator('#close-poi').click();
       for(const badge of await page.locator('#route-detail .photo-match:not(.unscored)').allTextContents())assert.match(badge,/^\d+%$/);
       const locals=page.locator('#route-detail .photo-open img[src^="assets/photos/"]:visible');
-      if(await locals.count())await page.waitForFunction(()=>[...document.querySelectorAll('#route-detail .photo-open img[src^="assets/photos/"]')].filter(i=>i.getClientRects().length>0).every(i=>i.complete&&i.naturalWidth>0));
+      if(await locals.count()) await readyImages(page, locals);
 
       assert.equal(await page.locator('#map-container [data-poi="parking"]').count(), 1);
       const links = await page.locator('.navigation-actions a').evaluateAll(ns => ns.map(n => n.href));
@@ -127,10 +147,10 @@ const server = http.createServer((req, res) => {
 
     await select(page,'jinhua-city');
     await page.locator('#map-container').scrollIntoViewIfNeeded();
-    await page.screenshot({path:'/private/tmp/ride-marker-jinhua-desktop.png'});
+    await page.screenshot({path:screenshotDir + '/ride-marker-jinhua-desktop.png'});
     await select(page,'qiandao-cafe');
     await page.locator('#route-detail .route-photos').scrollIntoViewIfNeeded();
-    await page.screenshot({path:'/private/tmp/ride-photo-qiandao-desktop.png'});
+    await page.screenshot({path:screenshotDir + '/ride-photo-qiandao-desktop.png'});
     await page.locator('#route-detail .photo-open').first().click();
     assert.ok((await page.locator('#photo-dialog').innerText()).includes('赛事期间'));
     await page.keyboard.press('Escape');
@@ -175,9 +195,9 @@ const server = http.createServer((req, res) => {
     await page.selectOption('#region-filter', 'nanhu'); assert.equal(await page.locator('.route-card').count(), 1);
     assert.equal(await page.locator('.variant-picker button').count(), 2); await page.locator('[data-variant="nanhu-short"]').click();
     await page.selectOption('#city-filter', 'jinhua'); assert.equal(await page.locator('#region-filter').inputValue(), 'all');
-    await page.selectOption('#city-filter', 'all'); await page.selectOption('#parking-filter', 'unknown'); assert.equal(await page.locator('.route-card').count(), 6);
+    await page.selectOption('#city-filter', 'all'); await page.selectOption('#parking-filter', 'unknown'); assert.equal(await page.locator('.route-card').count(), 7);
     await page.selectOption('#lane-filter', 'dedicated'); assert.ok(await page.locator('#route-view').isHidden());
-    await page.locator('#clear-filters').click(); assert.equal(await page.locator('.route-card').count(), 48);
+    await page.locator('#clear-filters').click(); assert.equal(await page.locator('.route-card').count(), 51);
     await page.locator('#route-library').scrollIntoViewIfNeeded();
     assert.ok(await page.locator('#route-list').evaluate(el => el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === 'auto'));
     await page.locator('.card-select').last().click();
@@ -187,6 +207,7 @@ const server = http.createServer((req, res) => {
     await select(page, 'meiling-south-road');
     assert.equal(await page.locator('#route-detail .photo-open').count(), 2);
     await page.locator('#route-detail .photo-open').first().click();
+    await readyImage(page, page.locator('#photo-dialog img'));
     assert.ok(await page.locator('#photo-dialog img').evaluate(i => i.complete && i.naturalWidth > 0));
     assert.ok((await page.locator('#photo-dialog').innerText()).includes('中午吃什么')); await page.keyboard.press('Escape');
     assert.ok(!await page.locator('#photo-dialog').evaluate(d => d.open));
@@ -217,14 +238,14 @@ const server = http.createServer((req, res) => {
       if(id==='badu-ginkgo-road'){
         assert.equal(await page.locator('#route-detail .photo-open').count(),2);
         await page.locator('#route-detail .route-photos').scrollIntoViewIfNeeded();
-        await page.waitForFunction(()=>Array.from(document.querySelectorAll('#route-detail .photo-open img')).every(i=>i.complete&&i.naturalWidth===1280));
-        await page.screenshot({path:'/private/tmp/ride-badu-photos-desktop.png'});
+        for (const [width] of await readyImages(page, page.locator('#route-detail .photo-open img'))) assert.equal(width, 1280);
+        await page.screenshot({path:screenshotDir + '/ride-badu-photos-desktop.png'});
         await page.locator('#route-detail .photo-open').first().click();
         assert.ok((await page.locator('#photo-dialog').innerText()).includes('朱高祥'));
         await page.keyboard.press('Escape');
       }
       await page.locator('#map-container').scrollIntoViewIfNeeded();
-      await page.screenshot({path:'/private/tmp/ride-'+id+'-desktop.png'});
+      await page.screenshot({path:screenshotDir + '/ride-'+id+'-desktop.png'});
     }
     for (const id of ['lijiaxiang-guangfu','hefu-digang-road']) {
       await select(page,id);
@@ -232,12 +253,12 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('#route-detail .photo-open').count(),expected);
       for(let photo=0;photo<expected;photo++){
         await page.locator('#route-detail .photo-open').nth(photo).click();
-        await page.waitForFunction(()=>document.querySelector('#photo-dialog img').complete&&document.querySelector('#photo-dialog img').naturalWidth>=1512);
+        assert.ok((await readyImage(page, page.locator('#photo-dialog img')))[0] >= 1512);
         assert.ok((await page.locator('#photo-dialog').innerText()).includes(id==='lijiaxiang-guangfu'?'源義信':'南湖田园鱼'));
         await page.keyboard.press('Escape');
       }
       await page.locator('#route-detail .route-photos').scrollIntoViewIfNeeded();
-      await page.screenshot({path:'/private/tmp/ride-'+id+'-photos-desktop.png'});
+      await page.screenshot({path:screenshotDir + '/ride-'+id+'-photos-desktop.png'});
       const extension=page.locator('#route-detail .route-extension-research').first();
       await extension.locator('summary').first().click();
       const old=page.locator('[data-research-id="'+(id==='lijiaxiang-guangfu'?'huzhou-lijiaxiang-research':'huzhou-nanxun-research')+'"]');
@@ -246,7 +267,7 @@ const server = http.createServer((req, res) => {
       const links=await old.locator('.parking-option a').evaluateAll(ns=>ns.map(n=>n.href));
       assert.ok(links.every(u=>!u.includes('undefined')&&!u.includes('NaN')));
       await page.locator('#map-container').scrollIntoViewIfNeeded();
-      await page.screenshot({path:'/private/tmp/ride-'+id+'-desktop.png'});
+      await page.screenshot({path:screenshotDir + '/ride-'+id+'-desktop.png'});
     }
     await page.selectOption('#city-filter','shaoxing');
     await page.selectOption('#region-filter','eastlake');
@@ -259,7 +280,7 @@ const server = http.createServer((req, res) => {
     assert.ok(eastNav.some(u=>decodeURIComponent(u).includes('绍兴市')));
     assert.ok(eastNav.every(u=>!u.includes('undefined')&&!u.includes('NaN')));
     await page.locator('#map-container').scrollIntoViewIfNeeded();
-    await page.screenshot({path:'/private/tmp/ride-eastlake-map-desktop.png'});
+    await page.screenshot({path:screenshotDir + '/ride-eastlake-map-desktop.png'});
     await page.selectOption('#region-filter','all');await page.selectOption('#city-filter','all');
     await select(page,'shuanglong-road');
     assert.ok((await page.locator('.parking-box').innerText()).includes('路侧停车位默认免费'));
@@ -267,17 +288,17 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('#map-container [data-poi="parking"]').count(),1);
     assert.equal(await page.locator('#map-container [data-poi="start"]').count(),1);
     await page.locator('#map-container').scrollIntoViewIfNeeded();
-    await page.screenshot({path:'/private/tmp/ride-shuanglong-map-desktop.png'});
+    await page.screenshot({path:screenshotDir + '/ride-shuanglong-map-desktop.png'});
     await select(page,'eastlake-outskirts');
     await page.locator('.route-extension-research>summary').click();
     assert.equal(await page.locator('#expansion-cards [data-research-id="shaoxing-eastlake-research"]').count(),0);
     const eastlake=page.locator('[data-research-id="shaoxing-eastlake-research"]');
-    await page.locator('.route-extension-research .photo-open img').evaluateAll(async ns=>{for(const img of ns){img.loading='eager';await img.decode();}});
+    await readyImages(page, page.locator('.route-extension-research .photo-open img'));
     assert.ok((await eastlake.innerText()).includes('4小时内10元'));
     await eastlake.locator('.research-evidence summary').first().click();
     assert.ok((await eastlake.innerText()).includes('242米'));
     await eastlake.scrollIntoViewIfNeeded();
-    await page.screenshot({path:'/private/tmp/ride-eastlake-research-desktop.png'});
+    await page.screenshot({path:screenshotDir + '/ride-eastlake-research-desktop.png'});
     await page.selectOption('#research-region', 'shaoxing'); await page.locator('[data-research-id="shaoxing-didang-research"] .research-preview summary').click(); assert.ok(await page.locator('[data-research-id="shaoxing-didang-research"] .research-preview img').isVisible());
     await page.locator('[data-research-id="shaoxing-eastlake-research"] .photo-open').first().click(); assert.ok((await page.locator('#photo-dialog').innerText()).includes('Logan Wenger')); await page.locator('.photo-close').click();
     await page.selectOption('#research-region', 'hangzhou');
@@ -297,26 +318,26 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('.full-route-open').getAttribute('target'),null);
     assert.ok(puyangLinks.every(u=>!u.includes('undefined')&&!u.includes('NaN')));
     await page.locator('#selected-heading').scrollIntoViewIfNeeded();
-    await page.screenshot({path:'/private/tmp/ride-puyang-desktop.png'});
+    await page.screenshot({path:screenshotDir + '/ride-puyang-desktop.png'});
     assert.ok((await page.locator('.expansion-links a').evaluateAll(ns => ns.map(n => n.href))).every(u => !u.includes('/navigation?') && !u.includes('/direction?')));
-    await select(page, 'nanhu-roads'); await page.locator('#selected-heading').scrollIntoViewIfNeeded(); await page.screenshot({ path: '/private/tmp/ride-desktop.png' });
+    await select(page, 'nanhu-roads'); await page.locator('#selected-heading').scrollIntoViewIfNeeded(); await page.screenshot({ path: screenshotDir + '/ride-desktop.png' });
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), mobile = await context.newPage(); watch(mobile);
     await mobile.goto(url + '#route=nanhu-roads'); await mobile.waitForSelector('.route-card'); assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await mobile.locator('[data-save="nanhu-roads"]').click(); await mobile.reload(); assert.equal(await mobile.locator('#saved-count').innerText(), '1');
     await select(mobile,'meiling-south-road'); await mobile.locator('#route-detail .photo-open').first().click(); assert.ok(await mobile.locator('#photo-dialog').evaluate(d => d.open));
     assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await mobile.locator('.photo-close').click();
-    await mobile.locator('#selected-heading').scrollIntoViewIfNeeded(); await mobile.screenshot({ path: '/private/tmp/ride-mobile.png' });
+    await mobile.locator('#selected-heading').scrollIntoViewIfNeeded(); await mobile.screenshot({ path: screenshotDir + '/ride-mobile.png' });
     await select(mobile,'westlake-hills-loop');
     await mobile.locator('#selected-heading').scrollIntoViewIfNeeded();
-    await mobile.screenshot({path:'/private/tmp/ride-unified-westlake-mobile.png'});
+    await mobile.screenshot({path:screenshotDir + '/ride-unified-westlake-mobile.png'});
     assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await select(mobile,'shuanglong-road');
     await mobile.locator('#map-container').scrollIntoViewIfNeeded();
-    await mobile.screenshot({path:'/private/tmp/ride-shuanglong-map-mobile.png'});
+    await mobile.screenshot({path:screenshotDir + '/ride-shuanglong-map-mobile.png'});
     assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await select(mobile,'eastlake-outskirts');
     await mobile.locator('#map-container').scrollIntoViewIfNeeded();
-    await mobile.screenshot({path:'/private/tmp/ride-eastlake-map-mobile.png'});
+    await mobile.screenshot({path:screenshotDir + '/ride-eastlake-map-mobile.png'});
     assert.ok((await mobile.locator('#route-detail').innerText()).includes('不环湖'));
     assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await mobile.locator('.route-extension-research>summary').click();
@@ -325,10 +346,10 @@ const server = http.createServer((req, res) => {
     assert.ok((await mobile.locator('#photo-dialog').innerText()).includes('Logan Wenger'));
     await mobile.locator('.photo-close').click();
     await mobile.locator('.route-extension-research').scrollIntoViewIfNeeded();
-    await mobile.screenshot({path:'/private/tmp/ride-eastlake-merged-mobile.png'});
+    await mobile.screenshot({path:screenshotDir + '/ride-eastlake-merged-mobile.png'});
     await select(mobile,'jinhua-city');
     await mobile.locator('#map-container').scrollIntoViewIfNeeded();
-    await mobile.screenshot({path:'/private/tmp/ride-marker-jinhua-mobile.png'});
+    await mobile.screenshot({path:screenshotDir + '/ride-marker-jinhua-mobile.png'});
     await mobile.locator('#map-container [data-poi="supply-0"]').focus();
     await mobile.keyboard.press('Enter');
     assert.ok(await mobile.locator('#poi-popup').isVisible());
@@ -336,7 +357,7 @@ const server = http.createServer((req, res) => {
     await mobile.locator('#close-poi').click();
     await select(mobile,'binjiang-wentao-night');
     await mobile.locator('#route-detail .route-photos').scrollIntoViewIfNeeded();
-    await mobile.screenshot({path:'/private/tmp/ride-photo-binjiang-mobile.png'});
+    await mobile.screenshot({path:screenshotDir + '/ride-photo-binjiang-mobile.png'});
     await switchFromSupply(mobile);
     assert.equal(await mobile.locator('#expansion-cards').isVisible(), false);
     await mobile.locator('#research-library > summary').click();
@@ -371,19 +392,18 @@ const server = http.createServer((req, res) => {
     assert.ok(await mobile.locator('.full-route-fallback').isVisible());
     await mobile.locator('.full-route-options > summary').click();
     await mobile.locator('.full-route-box').scrollIntoViewIfNeeded();
-    await mobile.screenshot({path:'/private/tmp/ride-puyang-full-route-mobile.png'});
+    await mobile.screenshot({path:screenshotDir + '/ride-puyang-full-route-mobile.png'});
     await mobile.locator('#selected-heading').scrollIntoViewIfNeeded();
-    await mobile.screenshot({path:'/private/tmp/ride-puyang-mobile.png'});
+    await mobile.screenshot({path:screenshotDir + '/ride-puyang-mobile.png'});
     assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     for(const id of ['badu-ginkgo-road','yigao-village-road']){
       await select(mobile,id);
       await mobile.locator('#map-container').scrollIntoViewIfNeeded();
-      await mobile.screenshot({path:'/private/tmp/ride-'+id+'-mobile.png'});
+      await mobile.screenshot({path:screenshotDir + '/ride-'+id+'-mobile.png'});
       if(id==='badu-ginkgo-road'){
         await mobile.locator('#route-detail .route-photos').scrollIntoViewIfNeeded();
-        await mobile.waitForFunction(()=>Array.from(document.querySelectorAll('#route-detail .photo-open img')).every(i=>i.complete&&i.naturalWidth===1280));
-        await mobile.locator('#route-detail .photo-open img').evaluateAll(async ns=>Promise.all(ns.map(i=>i.decode())));
-        await mobile.screenshot({path:'/private/tmp/ride-badu-photos-mobile.png'});
+        for (const [width] of await readyImages(mobile, mobile.locator('#route-detail .photo-open img'))) assert.equal(width, 1280);
+        await mobile.screenshot({path:screenshotDir + '/ride-badu-photos-mobile.png'});
       }
 
       assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -393,14 +413,14 @@ const server = http.createServer((req, res) => {
       const expected=id==='lijiaxiang-guangfu'?3:1;
       assert.equal(await mobile.locator('#route-detail .photo-open').count(),expected);
       await mobile.locator('#route-detail .photo-open').first().click();
-      await mobile.waitForFunction(()=>document.querySelector('#photo-dialog img').complete&&document.querySelector('#photo-dialog img').naturalWidth>=1512);
+      assert.ok((await readyImage(mobile, mobile.locator('#photo-dialog img')))[0] >= 1512);
       await mobile.keyboard.press('Escape');
       await mobile.locator('#route-detail .route-photos').scrollIntoViewIfNeeded();
-      await mobile.screenshot({path:'/private/tmp/ride-'+id+'-photos-mobile.png'});
+      await mobile.screenshot({path:screenshotDir + '/ride-'+id+'-photos-mobile.png'});
       await mobile.locator('#route-detail .route-extension-research').first().locator('summary').first().click();
       assert.equal(await mobile.locator('#route-detail .parking-option').count(),id==='lijiaxiang-guangfu'?1:2);
       await mobile.locator('#map-container').scrollIntoViewIfNeeded();
-      await mobile.screenshot({path:'/private/tmp/ride-'+id+'-mobile.png'});
+      await mobile.screenshot({path:screenshotDir + '/ride-'+id+'-mobile.png'});
       assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
     for (const target of [page, mobile]) {
@@ -409,19 +429,19 @@ const server = http.createServer((req, res) => {
         assert.match(await target.locator('#route-detail').innerText(), /实际收费及禁停/);
         if (id === 'qiandao-northeast') assert.match(await target.locator('#route-detail').innerText(), /1.43km.*推行/);
         await target.locator('#map-container').scrollIntoViewIfNeeded();
-        await target.screenshot({path: '/private/tmp/ride-' + id + '-' + (target === page ? 'desktop' : 'mobile') + '.png'});
+        await target.screenshot({path: screenshotDir + '/ride-' + id + '-' + (target === page ? 'desktop' : 'mobile') + '.png'});
         const downloading = target.waitForEvent('download');
         await target.locator('#download-map').click();
         const download = await downloading;
         assert.equal(await download.failure(), null);
         assert.ok(download.suggestedFilename().endsWith('.png'));
         assert.equal(await target.locator('#route-detail .photo-open').count(), routeLookup[id].photos.length);
-        await target.locator('#route-detail .photo-open img').evaluateAll(async ns => Promise.all(ns.map(async i => { i.loading = 'eager'; await i.decode(); })));
+        await readyImages(target, target.locator('#route-detail .photo-open img'));
         await target.locator('#route-detail .route-photos').scrollIntoViewIfNeeded();
-        await target.screenshot({path: '/private/tmp/ride-' + id + '-photos-' + (target === page ? 'desktop' : 'mobile') + '.png'});
+        await target.screenshot({path: screenshotDir + '/ride-' + id + '-photos-' + (target === page ? 'desktop' : 'mobile') + '.png'});
         for (let i = 0; i < routeLookup[id].photos.length; i++) {
           await target.locator('#route-detail .photo-open').nth(i).click();
-          await target.locator('#photo-dialog img').evaluate(async i => i.decode());
+          await readyImage(target, target.locator('#photo-dialog img'));
           const p = routeLookup[id].photos[i];
           const dimensions = await target.locator('#photo-dialog img').evaluate(i => [i.naturalWidth, i.naturalHeight]);
           assert.deepEqual(dimensions, [p.pixelWidth, p.pixelHeight]);
@@ -429,7 +449,7 @@ const server = http.createServer((req, res) => {
           await target.keyboard.press('Escape');
         }
         await target.locator('.full-route-box').scrollIntoViewIfNeeded();
-        await target.screenshot({path: '/private/tmp/ride-' + id + '-navigation-' + (target === page ? 'desktop' : 'mobile') + '.png'});
+        await target.screenshot({path: screenshotDir + '/ride-' + id + '-navigation-' + (target === page ? 'desktop' : 'mobile') + '.png'});
         assert.ok(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       }
     }
@@ -441,7 +461,7 @@ const server = http.createServer((req, res) => {
       assert.ok((await target.locator('#route-detail').innerText()).includes('封顶24元'));
       assert.ok((await target.locator('#route-detail').innerText()).includes('完整环线延伸'));
       assert.ok(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await target.screenshot({path: '/private/tmp/ride-tongjianhu-' + (target === page ? 'desktop' : 'mobile') + '.png'});
+      await target.screenshot({path: screenshotDir + '/ride-tongjianhu-' + (target === page ? 'desktop' : 'mobile') + '.png'});
     }
     for (const target of [page, mobile]) {
       for (const id of ['jingshan-shuangxi-short','liangzhu-village-streets','chaoshan-roads','xiasha-greenway']) {
@@ -452,14 +472,14 @@ const server = http.createServer((req, res) => {
         assert.ok((await target.locator('#route-detail').innerText()).includes('原路书研究'));
         assert.ok((await target.locator('#route-detail').innerText()).includes('实际收费及禁停'));
         assert.ok(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await target.screenshot({path:'/private/tmp/ride-'+id+'-'+(target===page?'desktop':'mobile')+'.png'});
+        await target.screenshot({path:screenshotDir + '/ride-'+id+'-'+(target===page?'desktop':'mobile')+'.png'});
         await target.locator('#route-detail .route-photos').scrollIntoViewIfNeeded();
         assert.equal(await target.locator('#route-detail .photo-open').count(), routeLookup[id].photos.length);
-        await target.locator('#route-detail .photo-open img').evaluateAll(async ns=>Promise.all(ns.map(async i=>{i.loading='eager';await i.decode();})));
-        await target.screenshot({path:'/private/tmp/ride-'+id+'-photos-'+(target===page?'desktop':'mobile')+'.png'});
+        await readyImages(target, target.locator('#route-detail .photo-open img'));
+        await target.screenshot({path:screenshotDir + '/ride-'+id+'-photos-'+(target===page?'desktop':'mobile')+'.png'});
         for(let i=0;i<routeLookup[id].photos.length;i++){
           await target.locator('#route-detail .photo-open').nth(i).click();
-          await target.locator('#photo-dialog img').evaluate(async i=>i.decode());
+          await readyImage(target, target.locator('#photo-dialog img'));
           assert.ok((await target.locator('#photo-dialog').innerText()).includes(routeLookup[id].photos[i].author));
           await target.keyboard.press('Escape');
         }
@@ -484,7 +504,7 @@ const server = http.createServer((req, res) => {
         assert.equal(await target.locator('#route-detail .photo-open').count(), routeLookup[id].photos.length);
       }
       await target.locator('.variant-picker').scrollIntoViewIfNeeded();
-      await target.screenshot({path:'/private/tmp/ride-qiandao-group-'+(target===page?'desktop':'mobile')+'.png'});
+      await target.screenshot({path:screenshotDir + '/ride-qiandao-group-'+(target===page?'desktop':'mobile')+'.png'});
       assert.ok(await target.locator('.route-summary strong').evaluateAll(ns=>ns.every(n=>n.scrollWidth<=n.clientWidth+1)), 'long route summaries must wrap within their cells');
       assert.ok(await target.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await target.selectOption('#distance-filter', 'easy');
@@ -513,7 +533,7 @@ const server = http.createServer((req, res) => {
       if(['xianghu-hegong','westlake-hills-loop','eastlake-outskirts','wengjin-yanguan'].includes(id)){
         await mobile.locator('.full-route-options > summary').click();
         await mobile.locator('.full-route-box').scrollIntoViewIfNeeded();
-        await mobile.screenshot({path:'/private/tmp/ride-navigation-'+id+'.png'});
+        await mobile.screenshot({path:screenshotDir + '/ride-navigation-'+id+'.png'});
       }
     }
     const huzhouIds = require('../research/huzhou-expansion-specs-20261027.json').map(s => s.id);
@@ -542,7 +562,7 @@ const server = http.createServer((req, res) => {
         assert.equal(await target.locator('#route-detail [data-research-id]').count(), 1);
         assert.ok(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await target.locator('#map-container').scrollIntoViewIfNeeded();
-        await target.screenshot({path:'/private/tmp/ride-huzhou-'+id+'-'+(target===page?'desktop':'mobile')+'.png'});
+        await target.screenshot({path:screenshotDir + '/ride-huzhou-'+id+'-'+(target===page?'desktop':'mobile')+'.png'});
       }
     }
     assert.deepEqual(errors, []);
@@ -563,7 +583,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await target.locator('.route-card').count(),15);
       for(const id of ['jiaxing-xiangjiadang','jiaxing-juanhu','jiaxing-nanbeihu']){
         await select(target,id);await target.locator('#map-container').scrollIntoViewIfNeeded();
-        await target.screenshot({path:'/private/tmp/ride-'+id+'-'+(target===mobile?'mobile':'desktop')+'.png'});
+        await target.screenshot({path:screenshotDir + '/ride-'+id+'-'+(target===mobile?'mobile':'desktop')+'.png'});
       }
     }
     const nanjingId = 'nanjing-wuxiangshan-road';
@@ -573,7 +593,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await target.locator('#region-filter option:checked').textContent(), '全部片区');
       await target.selectOption('#region-filter', 'nanjing-wuxiangshan');
       const card = target.locator(`[data-select="${nanjingId}"]`);
-      await card.locator('img').evaluate(img => img.decode());
+      await readyImage(target, card.locator('img'), { scroll: true });
       await card.click();
       assert.equal(await target.locator('#selected-heading h2').innerText(), routeLookup[nanjingId].title);
       assert.match(await target.locator('.parking-box').innerText(), /默认免费[\s\S]*40米/);
@@ -583,14 +603,11 @@ const server = http.createServer((req, res) => {
         assert.equal(photos.length, count);
         assert.equal(await buttons.count(), count);
         for (const [index, photo] of photos.entries()) {
-          assert.deepEqual(await buttons.nth(index).locator('img').evaluate(async img => {
-            await img.decode();
-            return [img.naturalWidth, img.naturalHeight];
-          }), [photo.pixelWidth, photo.pixelHeight]);
+          assert.deepEqual(await readyImage(target, buttons.nth(index).locator('img'), { scroll: true }), [photo.pixelWidth, photo.pixelHeight]);
         }
         await buttons.first().click();
         const dialog = target.locator('#photo-dialog');
-        await dialog.locator('img').evaluate(img => img.decode());
+        await readyImage(target, dialog.locator('img'));
         assert.equal(await dialog.locator('h3').innerText(), photos[0].caption);
         assert.ok((await dialog.innerText()).includes(photos[0].author));
         assert.equal(await dialog.getByRole('link', { name: /原始出处/ }).getAttribute('href'), photos[0].source);
@@ -611,10 +628,10 @@ const server = http.createServer((req, res) => {
       assert.equal(fs.readFileSync(await png.path()).subarray(1, 4).toString(), 'PNG');
       assert.ok(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await target.locator('#map-container').scrollIntoViewIfNeeded();
-      await target.screenshot({ path: '/private/tmp/ride-nanjing-wuxiangshan-' + (target === mobile ? 'mobile' : 'desktop') + '.png' });
+      await target.screenshot({ path: screenshotDir + '/ride-nanjing-wuxiangshan-' + (target === mobile ? 'mobile' : 'desktop') + '.png' });
       await target.selectOption('#region-filter', 'nanjing-laoshan');
       const laoshanCard = target.locator('[data-select="nanjing-laoshan-qizhen"]');
-      await laoshanCard.locator('img').evaluate(img => img.decode());
+      await readyImage(target, laoshanCard.locator('img'), { scroll: true });
       await laoshanCard.click();
       assert.match(await target.locator('#selected-heading h2').innerText(), /老山七珍线/);
       assert.match(await target.locator('.parking-box').innerText(), /10.{0,3}元[\s\S]*99米/);
@@ -624,12 +641,127 @@ const server = http.createServer((req, res) => {
       assert.equal(laoshanOutbound.searchParams.get('destination'), laoshanInbound.searchParams.get('origin'));
       await target.selectOption('#region-filter', 'nanjing-huanglongxian');
       const huanglongxianCard = target.locator('[data-select="nanjing-huanglongxian-road"]');
-      await huanglongxianCard.locator('img').evaluate(img => img.decode());
+      await readyImage(target, huanglongxianCard.locator('img'), { scroll: true });
       await huanglongxianCard.click();
       assert.match(await target.locator('#selected-heading h2').innerText(), /黄龙岘茶谷路/);
       assert.match(await target.locator('.parking-box').innerText(), /免费[\s\S]*20米/);
       await verifyRoadPhotos('nanjing-huanglongxian-road', 3);
       assert.equal((await trip('open')).searchParams.get('region'), '南京市');
+    }
+    const guangzhouIds = ['guangzhou-bio-island-road', 'guangzhou-university-outer-road', 'guangzhou-haiou-road'];
+    const guangzhouPhotoChecks = {
+      'guangzhou-bio-zonda-day-road': { author: 'Zonda', dimensions: [1080, 1440], score: 60,
+        source: 'https://www.xiaohongshu.com/explore/68fe157000000000070203ba',
+        caption: /生物岛.*具体机位待核/, relation: /不能作为本方案全程现况或精确共线证明/ },
+      'guangzhou-bio-zonda-night-sign': { author: 'Zonda', dimensions: [1080, 1440], score: 75,
+        source: 'https://www.xiaohongshu.com/explore/68fe157000000000070203ba',
+        caption: /星岛环南路指路牌路口参考.*机位待核/, relation: /不能证明全程照明/ },
+      'guangzhou-university-science-center-20250623': { author: 'Jasonjiang.1998', dimensions: [4000, 3000], score: 80,
+        source: 'https://commons.wikimedia.org/wiki/File:Aerial_View,_Guangdong_Science_Center_Section,_HEMC_Outer_Loop_West_Road_20250623.jpg',
+        license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+        caption: /广东科学中心段/, relation: /机位没有独立GPS核验/ },
+      'guangzhou-university-melo-outer-road': { author: 'melo', dimensions: [1080, 1440], score: 60,
+        source: 'https://www.xiaohongshu.com/explore/6a366c3d000000001101ac5d',
+        caption: /具体路段待核/, relation: /具体拍摄路段未核/ },
+      'guangzhou-university-an-outer-road': { author: '安', dimensions: [1080, 1440], score: 60,
+        source: 'https://www.xiaohongshu.com/explore/6a0d7447000000003601f8d4',
+        caption: /大学城.*西南段对应位置待核/, relation: /不能确认照片位于本站西南段.*不能作为当前路况或全程通行证明/ },
+      'guangzhou-haiou-island-road-reference': { author: '命运怎么就和我开玩笑', dimensions: [1080, 1440], score: 60,
+        source: 'https://www.xiaohongshu.com/explore/6a51d677000000000803cf4f',
+        caption: /整岛道路参考.*北段对应位置待核/, relation: /本站北段的对应位置待核/ },
+    };
+    const guangzhouGalleryIds = {
+      'guangzhou-bio-island-road': ['guangzhou-bio-zonda-day-road', 'guangzhou-bio-zonda-night-sign'],
+      'guangzhou-university-outer-road': ['guangzhou-university-science-center-20250623', 'guangzhou-university-melo-outer-road', 'guangzhou-university-an-outer-road'],
+      'guangzhou-haiou-road': ['guangzhou-haiou-island-road-reference'],
+    };
+    for (const target of [page, mobile]) {
+      await target.selectOption('#city-filter', 'all');
+      await target.selectOption('#region-filter', 'all');
+      await target.selectOption('#parking-filter', 'all');
+      await target.selectOption('#lane-filter', 'all');
+      await target.selectOption('#distance-filter', 'all');
+      await target.locator('#search').fill('');
+      await target.selectOption('#city-filter', 'guangzhou');
+      assert.equal(await target.locator('.route-card').count(), 3);
+      await target.selectOption('#parking-filter', 'paid');
+      assert.equal(await target.locator('.route-card').count(), 2);
+      await target.selectOption('#parking-filter', 'unknown');
+      assert.equal(await target.locator('.route-card').count(), 1);
+      await target.selectOption('#parking-filter', 'all');
+      for (const id of guangzhouIds) {
+        const route = routeLookup[id];
+        console.log('Checking Guangzhou', target === mobile ? '390' : '1440', id, basePath || '/');
+        await target.selectOption('#region-filter', route.region);
+        const card = target.locator(`[data-select="${id}"]`);
+        // A lazy thumbnail may not start loading while the mobile page is still
+        // scrolled to the previous route's photo dialog.
+        await readyImage(target, card.locator('img'), { scroll: true });
+        await card.click();
+        assert.equal(await target.locator('#selected-heading h2').innerText(), route.title);
+        assert.deepEqual(route.photos.map(photo => photo.id), guangzhouGalleryIds[id]);
+        assert.equal(await target.locator('#route-detail .photo-empty').count(), route.photos.length ? 0 : 1);
+        assert.equal(await target.locator('#route-detail .photo-open').count(), route.photos.length);
+        assert.match(await target.locator('.parking-box').innerText(), /确认/);
+        assert.equal(await target.locator('#map-container [data-poi="parking"]').count(), 1);
+        assert.equal(await target.locator('#map-container [data-poi="start"]').count(), 1);
+        for (const suffix of ['open', 'fallback', ...(/往返/.test(route.shape) ? ['outbound', 'inbound'] : [])]) {
+          const link = new URL(await target.locator('.full-route-' + suffix).getAttribute('href'));
+          assert.equal(link.searchParams.get('region'), '广州市');
+          assert.equal(link.searchParams.get('coord_type'), 'gcj02');
+          assert.equal(link.searchParams.get('mode'), 'riding');
+          assert.ok(!/杭州|undefined|NaN/.test(decodeURIComponent(link.href)));
+        }
+        assert.equal(await target.locator('.full-route-outbound').count(), /往返/.test(route.shape) ? 1 : 0);
+        const downloadEvent = target.waitForEvent('download', { timeout: 15000 });
+        await target.locator('#download-map').click();
+        const downloaded = await downloadEvent;
+        assert.equal(await downloaded.failure(), null);
+        assert.equal(fs.readFileSync(await downloaded.path()).subarray(1, 4).toString(), 'PNG');
+        await target.waitForFunction(() => !document.querySelector('#toast').classList.contains('visible'));
+        assert.ok(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        await target.locator('#map-container').scrollIntoViewIfNeeded();
+        await target.screenshot({path: screenshotDir + '/ride-guangzhou-' + id + '-' + (target === mobile ? '390' : '1440') + '-' + (basePath ? 'subpath' : 'root') + '.png'});
+        await target.locator('#map-container').screenshot({path: screenshotDir + '/ride-guangzhou-' + id + '-map-' + (target === mobile ? '390' : '1440') + '-' + (basePath ? 'subpath' : 'root') + '.png'});
+        for (const [index, photo] of route.photos.entries()) {
+          const expected = guangzhouPhotoChecks[photo.id];
+          assert.ok(expected, `${photo.id}: gallery requires an independently reviewed expectation`);
+          const suffix = (target === mobile ? '390' : '1440') + '-' + (basePath ? 'subpath' : 'root');
+          const button = target.locator('#route-detail .photo-open').nth(index);
+          const thumbnail = button.locator('img');
+          const figure = button.locator('..');
+          assert.deepEqual(await readyImage(target, thumbnail, { scroll: true }), expected.dimensions);
+          assert.equal(new URL(await thumbnail.evaluate(img => img.currentSrc)).pathname, basePath + '/' + photo.src);
+          const figureText = await figure.innerText();
+          assert.ok(figureText.includes(expected.author));
+          assert.match(figureText, expected.caption);
+          assert.match(figureText, expected.relation);
+          assert.ok(figureText.includes(expected.score + '%'));
+          assert.ok(figureText.includes(expected.license || '原作者版权，未注明开放许可'));
+          assert.equal(await figure.getByRole('link', { name: '原始出处 ↗' }).getAttribute('href'), expected.source);
+          assert.equal(await figure.locator('a').count(), expected.licenseUrl ? 2 : 1);
+          if (expected.licenseUrl) assert.equal(await figure.locator(`a[href="${expected.licenseUrl}"]`).count(), 1);
+          await button.screenshot({path: screenshotDir + '/ride-guangzhou-' + photo.id + '-thumbnail-' + suffix + '.png'});
+          if (photo.id === 'guangzhou-university-melo-outer-road') await button.screenshot({path: screenshotDir + '/ride-guangzhou-melo-thumbnail-' + suffix + '.png'});
+          await button.click();
+          const dialog = target.locator('#photo-dialog');
+          assert.deepEqual(await readyImage(target, dialog.locator('img')), expected.dimensions);
+          assert.equal(new URL(await dialog.locator('img').evaluate(img => img.currentSrc)).pathname, basePath + '/' + photo.src);
+          const dialogText = await dialog.innerText();
+          assert.ok(dialogText.includes(expected.author));
+          assert.match(dialogText, expected.caption);
+          assert.match(dialogText, expected.relation);
+          assert.ok(dialogText.includes(expected.score + '%'));
+          assert.ok(dialogText.includes(expected.license || '原作者版权，未注明开放许可'));
+          assert.equal(await dialog.getByRole('link', { name: '查看原始出处 ↗' }).getAttribute('href'), expected.source);
+          assert.equal(await dialog.getByRole('link', { name: '图片许可 ↗' }).count(), expected.licenseUrl ? 1 : 0);
+          if (expected.licenseUrl) assert.equal(await dialog.getByRole('link', { name: '图片许可 ↗' }).getAttribute('href'), expected.licenseUrl);
+          await target.screenshot({path: screenshotDir + '/ride-guangzhou-' + photo.id + '-photo-' + suffix + '.png'});
+          if (photo.id === 'guangzhou-university-science-center-20250623') await target.screenshot({path: screenshotDir + '/ride-guangzhou-photo-' + suffix + '.png'});
+          if (photo.id === 'guangzhou-university-melo-outer-road') await target.screenshot({path: screenshotDir + '/ride-guangzhou-melo-photo-' + suffix + '.png'});
+          await dialog.locator('.photo-close').click({ timeout: 15000 });
+        }
+      }
     }
     const phoneSheet=await browser.newPage({viewport:{width:390,height:844}});
     watch(phoneSheet);
@@ -638,8 +770,8 @@ const server = http.createServer((req, res) => {
     assert.equal(await phoneSheet.locator('a[href^="baidumap:"]').count(),36);
     assert.ok(await phoneSheet.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await phoneSheet.locator('#jiaxing-juanhu summary').click();
-    await phoneSheet.locator('#jiaxing-juanhu img').evaluate(img=>img.decode());
-    await phoneSheet.screenshot({path:'/private/tmp/ride-jiaxing-phone-sheet-mobile.png'});
+    await readyImage(phoneSheet, phoneSheet.locator('#jiaxing-juanhu img'), { scroll: true });
+    await phoneSheet.screenshot({path:screenshotDir + '/ride-jiaxing-phone-sheet-mobile.png'});
     await phoneSheet.close();
     assert.deepEqual(errors, []); console.log(JSON.stringify({ routes: ids.length, desktop: 1440, mobile: 390, errors }));
   } finally { if (browser) await browser.close(); server.close(); }

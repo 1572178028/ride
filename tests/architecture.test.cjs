@@ -6,8 +6,8 @@ const root = path.resolve(__dirname, "..");
 
 test("catalogue has one importable entry without browser globals", () => {
   const data = require("../src/data/index.js");
-  assert.equal(data.ROUTES.length, 72);
-  assert.equal(data.ROUTE_METADATA.familyCount, 52);
+  assert.equal(data.ROUTES.length, 75);
+  assert.equal(data.ROUTE_METADATA.familyCount, 55);
   assert.equal(globalThis.ROUTES, undefined);
   assert.equal(new Set(data.ROUTES.map((r) => r.id)).size, data.ROUTES.length);
 });
@@ -16,6 +16,7 @@ test("page and map generator consume modules instead of ordered global scripts",
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.match(html, /<script type="module" src="src\/main.js"><\/script>/);
   assert.equal([...html.matchAll(/<script\b/g)].length, 1);
+  assert.match(html, /id="total-parking">56</);
   const generator = fs.readFileSync(
     path.join(root, "scripts/generate-maps.cjs"),
     "utf8",
@@ -51,6 +52,29 @@ test("migration retains catalogue order, geometry, sources and evidence", () => 
       key +
         ": update this migration baseline only after reviewing intentional data changes",
     );
+  }
+});
+
+test("Guangzhou addition retains every pre-existing catalogue fingerprint", () => {
+  const crypto = require("node:crypto");
+  const data = require("../src/data/index.js");
+  const { summarizeCatalog } = require("../src/domain/catalog-summary.js");
+  const expected = require("./fixtures/catalog-before-guangzhou-sha256.json");
+  const withoutGuangzhou = object => Object.fromEntries(Object.entries(object).filter(([key]) => !key.startsWith("guangzhou")));
+  const routes = data.ROUTES.filter(route => route.cityGroup !== "guangzhou");
+  const prior = {
+    ...data, ROUTES: routes,
+    MAP_DATA: { ...data.MAP_DATA, maps: withoutGuangzhou(data.MAP_DATA.maps), paths: withoutGuangzhou(data.MAP_DATA.paths) },
+    REGIONAL_PLANS: withoutGuangzhou(data.REGIONAL_PLANS),
+    ROUTE_METADATA: summarizeCatalog(routes, data.EXPANSION_CANDIDATES, "2026-11-20"),
+    CITY_LABELS: withoutGuangzhou(data.CITY_LABELS), REGION_LABELS: withoutGuangzhou(data.REGION_LABELS),
+  };
+  const canonical = value => typeof value === "string" ? value.replace(/^assets\/(maps|photos)\//, "$1/") :
+    Array.isArray(value) ? value.map(canonical) : value && typeof value === "object" ?
+      Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
+  for (const [key, digest] of Object.entries(expected)) {
+    const actual = crypto.createHash("sha256").update(JSON.stringify(canonical(prior[key]))).digest("hex");
+    assert.equal(actual, digest, `${key}: pre-existing catalogue changed`);
   }
 });
 

@@ -1,11 +1,11 @@
 {
-  "version": "2.2.36",
-  "date": "2026-11-20",
+  "version": "3.3.39",
+  "date": "2026-12-09",
   "status": "release",
-  "description": "新增南京老山七珍线和黄龙岘茶谷路两条往返，补入无想山秋湖路两张道路实拍。",
+  "description": "新增广州生物岛道路环线、大学城西南外环绿道与海鸥岛北段往返。",
   "increments": {
-    "routes": 2,
-    "cities": 0,
-    "provinces": 0
+    "routes": 3,
+    "cities": 1,
+    "provinces": 1
   }
 }
