@@ -6,7 +6,7 @@
 
 三线按 OSM 公开道路规划，附 SVG、PNG、百度全程与关键点备用；潮州另有去程及返程。汕头焰峰东入口有免费公开依据，潮州原水泥厂和揭阳古城停车点为收费，揭阳价格为历史参考。停车入口、取车窗口和道路现场条件待核。三路线的道路照片、实骑及 iPhone 百度 App 算路待核。[潮汕来源和道路快照](research/chaoshan-expansion-20261210/README.md)
 
-用户已接受上述收费停车条件和道路照片 0/9 的现状，并授权发布。独立本地验收已完成，发布流程准备就绪，生产验证待回填。[本版发布说明](research/releases/v3.6.42.md)
+用户接受上述收费停车条件和合格道路照片 0/9 的现状后，三条路线已正式上线。合并后 105 项数据测试通过，生产主站的 78 方案通过 1440px 桌面及 390px 手机浏览器回归，107 个运行资源散列相符。GitHub Pages 镜像部署任务成功，本机访问超时，未完成镜像页面验证。[生产主站](https://ride-b00.pages.dev/) · [正式 Release](https://github.com/1572178028/ride/releases/tag/v3.6.42) · [发布提交](https://github.com/1572178028/ride/commit/d38363a2f99faa9c2f47a20317727d6f759ca63e) · [部署验收与早期失败记录](research/chaoshan-expansion-20261210/DEPLOYMENT.md)
 
 ## V 3.3.39 · 2026-12-09
 

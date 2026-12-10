@@ -1,0 +1,13 @@
+{"target":"https://ride-b00.pages.dev/","originalTestSha256":"4352d53d8880ac03a1ba9fa639ad164e9cd63daeaa9221853317602a4bda167a","adaptation":"Only test base URL changed; all assertions retained"}
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(await page.locator('#route-list').evaluate(el => el.scrollTop > 0))
+
+    at /Users/lgymini/Documents/Agent Project/ride/tests/browser-check.cjs:206:84 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

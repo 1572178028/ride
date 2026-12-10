@@ -1,0 +1,10 @@
+Production URL adapted; added read-only keyboard focus diagnostics; all assertions retained
+KEYBOARD_BEFORE {"active":"route-list","tag":"ASIDE","focused":true,"top":0,"height":930,"rect":{"x":60,"y":100.296875,"width":292,"height":930,"top":100.296875,"right":352,"bottom":1030.296875,"left":60},"windowY":1068}
+KEYBOARD_AFTER {"active":"route-list","tag":"ASIDE","focused":true,"top":40,"height":930,"rect":{"x":60,"y":100.296875,"width":292,"height":930,"top":100.296875,"right":352,"bottom":1030.296875,"left":60},"windowY":1068}
+Checking Guangzhou 1440 guangzhou-bio-island-road /
+Checking Guangzhou 1440 guangzhou-university-outer-road /
+Checking Guangzhou 1440 guangzhou-haiou-road /
+Checking Guangzhou 390 guangzhou-bio-island-road /
+Checking Guangzhou 390 guangzhou-university-outer-road /
+Checking Guangzhou 390 guangzhou-haiou-road /
+{"routes":78,"desktop":1440,"mobile":390,"errors":[]}

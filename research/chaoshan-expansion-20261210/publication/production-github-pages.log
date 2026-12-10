@@ -1,0 +1,11 @@
+{"target":"https://1572178028.github.io/ride/","originalTestSha256":"4352d53d8880ac03a1ba9fa639ad164e9cd63daeaa9221853317602a4bda167a","adaptation":"Only test base URL changed; all assertions retained"}
+page.goto: Timeout 30000ms exceeded.
+Call log:
+[2m  - navigating to "https://1572178028.github.io/ride/", waiting until "load"[22m
+
+    at /Users/lgymini/Documents/Agent Project/ride/tests/browser-check.cjs:27:29 {
+  log: [
+    '  - navigating to "https://1572178028.github.io/ride/", waiting until "load"'
+  ],
+  name: 'TimeoutError'
+}

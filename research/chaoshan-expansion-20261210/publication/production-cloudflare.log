@@ -1,0 +1,13 @@
+{"target":"https://ride-b00.pages.dev/","originalTestSha256":"4352d53d8880ac03a1ba9fa639ad164e9cd63daeaa9221853317602a4bda167a","adaptation":"Only test base URL changed; all assertions retained"}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+51 !== 54
+
+    at /Users/lgymini/Documents/Agent Project/ride/tests/browser-check.cjs:29:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 51,
+  expected: 54,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

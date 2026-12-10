@@ -1,12 +1,14 @@
 # 骑遇 · Ride Atlas
 
-自驾带车，选择注明费用与开放条件的停车点，再换上自行车。V3.6.42 新增汕头礐石南滨、潮州韩江东岸和揭阳榕江北河南岸三条主线。本地目录共78种道路方案、58条主线、54个片区和10个城市组，已完成独立验收，生产验证待回填。[潮汕路线与来源](research/chaoshan-expansion-20261210/README.md)
+自驾带车，选择注明费用与开放条件的停车点，再换上自行车。V3.6.42 已上线，新增汕头礐石南滨、潮州韩江东岸和揭阳榕江北河南岸三条主线。线上目录共 78 种道路方案、58 条主线、54 个片区和 10 个城市组。[潮汕路线与来源](research/chaoshan-expansion-20261210/README.md)
 
 用户已明确接受潮州原水泥厂停车场与揭阳古城地面停车场的收费安排，并在知悉本批合格道路照片为 0/9 后授权发布三条路线。当前价格、实际出入口与取车窗口仍须入场确认。[独立验收与发布授权](research/chaoshan-expansion-20261210/ACCEPTANCE.md)
 
 道路照片补查覆盖部分哔哩哔哩公开网页索引、通用网页查询和 Wikimedia Commons 文件页。目前 9 张目标照片中有 0 张通过路段与使用权限核对。小红书、抖音的站内查询受浏览器界面限制，哔哩哔哩站内和 Google 全量检索也未完成。[照片查询范围与排除理由](research/chaoshan-expansion-20261210/README.md#骑行平台和照片)
 
-生产网站为 [ride-b00.pages.dev](https://ride-b00.pages.dev/)，源仓库为 [1572178028/ride](https://github.com/1572178028/ride)。V3.3.39 已正式上线并完成生产页面核验；正常推送 `main` 会触发既有 Cloudflare Pages 部署。详见[部署记录](research/guangzhou-expansion-20261209/DEPLOYMENT.md)。
+V3.6.42 在生产主站完成 1440px 桌面和 390px 手机浏览器回归。GitHub Pages 镜像部署任务成功，本机访问超时，镜像页面交互未核验。源仓库的 `main` 推送会触发既有 Cloudflare Pages 部署。[生产主站](https://ride-b00.pages.dev/) · [源仓库](https://github.com/1572178028/ride) · [正式 Release](https://github.com/1572178028/ride/releases/tag/v3.6.42) · [发布提交](https://github.com/1572178028/ride/commit/d38363a2f99faa9c2f47a20317727d6f759ca63e) · [本版部署与核验](research/chaoshan-expansion-20261210/DEPLOYMENT.md)
+
+V3.3.39 的广州线路发布及生产验收见[广州部署记录](research/guangzhou-expansion-20261209/DEPLOYMENT.md)。
 
 原生HTML/CSS/JavaScript ES Modules，无框架、无运行时第三方依赖、无需打包；支持GitHub Pages项目子路径。
 

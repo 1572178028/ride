@@ -1,0 +1,737 @@
+{
+  "checkedAt": "2026-12-10T09:06:06.914636+00:00",
+  "baseUrl": "https://ride-b00.pages.dev/",
+  "total": 104,
+  "matched": 104,
+  "failures": [],
+  "resources": [
+    {
+      "path": "index.html",
+      "bytes": 16828,
+      "sha256": "55bf0e7c942f541dd37d898f63dd2e14d57093241f1f2ec5c3fea7c1b0ba86b2",
+      "expected": "55bf0e7c942f541dd37d898f63dd2e14d57093241f1f2ec5c3fea7c1b0ba86b2",
+      "match": true
+    },
+    {
+      "path": "version.json",
+      "bytes": 275,
+      "sha256": "719be4df19f5bec90f393c8a861e45f1a44556fcd2ec450ee2823483959b92ad",
+      "expected": "719be4df19f5bec90f393c8a861e45f1a44556fcd2ec450ee2823483959b92ad",
+      "match": true
+    },
+    {
+      "path": "assets/favicon.svg",
+      "bytes": 303,
+      "sha256": "c32f45cc0c47cab6afd9d33f34cc1c97ab81d149738901dfb47f1d1ec9aa7824",
+      "expected": "c32f45cc0c47cab6afd9d33f34cc1c97ab81d149738901dfb47f1d1ec9aa7824",
+      "match": true
+    },
+    {
+      "path": "src/app.js",
+      "bytes": 11995,
+      "sha256": "8cadbb39a6799e4670c0295e1d950aa7a33876643c612ec300a8ee2a225b506f",
+      "expected": "8cadbb39a6799e4670c0295e1d950aa7a33876643c612ec300a8ee2a225b506f",
+      "match": true
+    },
+    {
+      "path": "src/data/aliases.js",
+      "bytes": 66,
+      "sha256": "77649655e5d8071603f57a1f6f7845931930696ea51ad1332903d2f969c1fac1",
+      "expected": "77649655e5d8071603f57a1f6f7845931930696ea51ad1332903d2f969c1fac1",
+      "match": true
+    },
+    {
+      "path": "src/data/candidates/index.js",
+      "bytes": 11797,
+      "sha256": "820fb9afa0c9fa3234fe862a2ef2db1eaf26f7fa1f2878f4c6ea4d129d53fb81",
+      "expected": "820fb9afa0c9fa3234fe862a2ef2db1eaf26f7fa1f2878f4c6ea4d129d53fb81",
+      "match": true
+    },
+    {
+      "path": "src/data/candidates/maps.js",
+      "bytes": 2695,
+      "sha256": "b5dbbfbab61cd7970101683ad9aa9e0455bbe0f074cc98a591fda1bb4ac15584",
+      "expected": "b5dbbfbab61cd7970101683ad9aa9e0455bbe0f074cc98a591fda1bb4ac15584",
+      "match": true
+    },
+    {
+      "path": "src/data/generated/maps.js",
+      "bytes": 19342223,
+      "sha256": "e57c8d16e65625015433cb416131c2fa0d5264faf23ea7a5caa0783ed4785c89",
+      "expected": "e57c8d16e65625015433cb416131c2fa0d5264faf23ea7a5caa0783ed4785c89",
+      "match": true
+    },
+    {
+      "path": "src/data/generated/metadata.js",
+      "bytes": 255,
+      "sha256": "d18fc8c0c70e51ab1d80df62ff4290f3c3d27b2fa5f55d9f93f639345c26a0a9",
+      "expected": "d18fc8c0c70e51ab1d80df62ff4290f3c3d27b2fa5f55d9f93f639345c26a0a9",
+      "match": true
+    },
+    {
+      "path": "src/data/generated/navigation.js",
+      "bytes": 54533,
+      "sha256": "dafd268a08e7a5743e598804274cb6b7d802577a12b477850a39a4eff7de64fa",
+      "expected": "dafd268a08e7a5743e598804274cb6b7d802577a12b477850a39a4eff7de64fa",
+      "match": true
+    },
+    {
+      "path": "src/data/generated/paths.js",
+      "bytes": 535813,
+      "sha256": "217271c4f0ba295b6af0f151bb96b1b17c88981a3f2b7ae1661fda4914affd33",
+      "expected": "217271c4f0ba295b6af0f151bb96b1b17c88981a3f2b7ae1661fda4914affd33",
+      "match": true
+    },
+    {
+      "path": "src/data/generated/plans.js",
+      "bytes": 1814544,
+      "sha256": "7267fa119eac3bf7a9e73d8a1dc5e828a246dc006f847572a78523ce2696fd74",
+      "expected": "7267fa119eac3bf7a9e73d8a1dc5e828a246dc006f847572a78523ce2696fd74",
+      "match": true
+    },
+    {
+      "path": "src/data/index.js",
+      "bytes": 1161,
+      "sha256": "947c4ac3d71df66154d622ab1d4491b625e78d17b405ce9318cf56e263469981",
+      "expected": "947c4ac3d71df66154d622ab1d4491b625e78d17b405ce9318cf56e263469981",
+      "match": true
+    },
+    {
+      "path": "src/data/labels.js",
+      "bytes": 3178,
+      "sha256": "868001f80714d94a449b3233daead9ef1299c38ec4a4c38819e6473d4db66cc7",
+      "expected": "868001f80714d94a449b3233daead9ef1299c38ec4a4c38819e6473d4db66cc7",
+      "match": true
+    },
+    {
+      "path": "src/data/photos/catalog.js",
+      "bytes": 9615,
+      "sha256": "b4d9287b421476ef7e02e102f1a2c5fc09b0cece0b9a687bac65084684b82445",
+      "expected": "b4d9287b421476ef7e02e102f1a2c5fc09b0cece0b9a687bac65084684b82445",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/badu.js",
+      "bytes": 12912,
+      "sha256": "6a37e3a21aa3a3bc140eb6e06c46829e8c1c4f55b275aa87a98851f977353782",
+      "expected": "6a37e3a21aa3a3bc140eb6e06c46829e8c1c4f55b275aa87a98851f977353782",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/binjiang.js",
+      "bytes": 32608,
+      "sha256": "56a7c1bca18fe6349a4d6ee18450e6826d71c611825e4b3f8cc1bc2d419d0e0e",
+      "expected": "56a7c1bca18fe6349a4d6ee18450e6826d71c611825e4b3f8cc1bc2d419d0e0e",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/canal.js",
+      "bytes": 11751,
+      "sha256": "295e67f78b5f4b1691b4360cfe67b25d6a6c2e5dddbb59986d4d21288a414674",
+      "expected": "295e67f78b5f4b1691b4360cfe67b25d6a6c2e5dddbb59986d4d21288a414674",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/chaoshan.js",
+      "bytes": 16754,
+      "sha256": "d4b1a5da80343199e895b3e91ff6aec864cda1a607e2e9806d7418d47e75c73d",
+      "expected": "d4b1a5da80343199e895b3e91ff6aec864cda1a607e2e9806d7418d47e75c73d",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/chaozhou.js",
+      "bytes": 13335,
+      "sha256": "c6e8a8d2f70fcfcb1521943ca6d73f9f4137d11c283ef0a61d995f8809952f82",
+      "expected": "c6e8a8d2f70fcfcb1521943ca6d73f9f4137d11c283ef0a61d995f8809952f82",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/eastlake.js",
+      "bytes": 28159,
+      "sha256": "b724418ae52b41cd3178c40b44d4c86b6387c40615bbe36b4bd2d6c14893a018",
+      "expected": "b724418ae52b41cd3178c40b44d4c86b6387c40615bbe36b4bd2d6c14893a018",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/guangzhou-bio-island.js",
+      "bytes": 15140,
+      "sha256": "bfed690768f42a7ee9135299b9ab7d4328518de541cdc535fef4f909a434409a",
+      "expected": "bfed690768f42a7ee9135299b9ab7d4328518de541cdc535fef4f909a434409a",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/guangzhou-haiou.js",
+      "bytes": 16542,
+      "sha256": "2d5c041976436cde04aa0c19673069d6420dedc184d5eb2982746b3e42096f06",
+      "expected": "2d5c041976436cde04aa0c19673069d6420dedc184d5eb2982746b3e42096f06",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/guangzhou-university.js",
+      "bytes": 19559,
+      "sha256": "3d79c71c161f88f1e13c027e8549bbce8f4ed0ecd890e35fb9b71ef4ce985da2",
+      "expected": "3d79c71c161f88f1e13c027e8549bbce8f4ed0ecd890e35fb9b71ef4ce985da2",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/hefu-digang.js",
+      "bytes": 23822,
+      "sha256": "6b7847bc2fa9203dc27db72e2c69d9e8035c56139eda3e2757ac173d970b444a",
+      "expected": "6b7847bc2fa9203dc27db72e2c69d9e8035c56139eda3e2757ac173d970b444a",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/huaxi.js",
+      "bytes": 15069,
+      "sha256": "39281eb950d69d455a2ec9cf375f98fdc84fdba44abafc9ed908928416f12549",
+      "expected": "39281eb950d69d455a2ec9cf375f98fdc84fdba44abafc9ed908928416f12549",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/index.js",
+      "bytes": 4229,
+      "sha256": "f65291b60e68466e44d60a935e00537c011aca71a3e7aa4d806472634dc03633",
+      "expected": "f65291b60e68466e44d60a935e00537c011aca71a3e7aa4d806472634dc03633",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiapu.js",
+      "bytes": 13532,
+      "sha256": "9f9d6be64f7e26d49e54301a1c32b3bb97ea414f0f53fff91d00cba5fef538bd",
+      "expected": "9f9d6be64f7e26d49e54301a1c32b3bb97ea414f0f53fff91d00cba5fef538bd",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-dayun.js",
+      "bytes": 17721,
+      "sha256": "b2704b9e9de67cf167e477f9fc5a7bf2f7235f0d5c1910fe11071d8d0dd5ccb4",
+      "expected": "b2704b9e9de67cf167e477f9fc5a7bf2f7235f0d5c1910fe11071d8d0dd5ccb4",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-fenghuanghu.js",
+      "bytes": 18545,
+      "sha256": "2b3a459a0a275699912fdb2c288f5fee2365e1eb83a1bf87a5fd630f373249a2",
+      "expected": "2b3a459a0a275699912fdb2c288f5fee2365e1eb83a1bf87a5fd630f373249a2",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-haiyan-coast.js",
+      "bytes": 17926,
+      "sha256": "270cb2fbef6a06e5d50e73702839cbcd82e9fa4a6776e76fc67f085297f07322",
+      "expected": "270cb2fbef6a06e5d50e73702839cbcd82e9fa4a6776e76fc67f085297f07322",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-juanhu.js",
+      "bytes": 20003,
+      "sha256": "4c0536ecb193dde6cde307b4b26072ee626db6c883e0c00068588823f2f20d04",
+      "expected": "4c0536ecb193dde6cde307b4b26072ee626db6c883e0c00068588823f2f20d04",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-nanbeihu.js",
+      "bytes": 18295,
+      "sha256": "2c7b7911648677fc7f7ee8999ddcb407f51c59913f8f5c660f8567d42944e6f2",
+      "expected": "2c7b7911648677fc7f7ee8999ddcb407f51c59913f8f5c660f8567d42944e6f2",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-pinghu-donghu.js",
+      "bytes": 17343,
+      "sha256": "978bcc174b69778cb46ef3005a13bad59d3d0798d92df32f3125135b1e831e0b",
+      "expected": "978bcc174b69778cb46ef3005a13bad59d3d0798d92df32f3125135b1e831e0b",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-wangjiangjing.js",
+      "bytes": 14186,
+      "sha256": "266bef8d5eac28822aa52222a47368b0bcf292ebfce0d8a29303e4a23f93e887",
+      "expected": "266bef8d5eac28822aa52222a47368b0bcf292ebfce0d8a29303e4a23f93e887",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-wuzhen.js",
+      "bytes": 17825,
+      "sha256": "c1c8be6ace1424957e80e32a2bc3ac0945967a2f1ecea636079797179c098553",
+      "expected": "c1c8be6ace1424957e80e32a2bc3ac0945967a2f1ecea636079797179c098553",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-xiangjiadang.js",
+      "bytes": 17317,
+      "sha256": "34066aac17eff3745eebc304e4fd2559685e9ebddd2316564973f9ca6fe72b4a",
+      "expected": "34066aac17eff3745eebc304e4fd2559685e9ebddd2316564973f9ca6fe72b4a",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-xincheng.js",
+      "bytes": 14139,
+      "sha256": "6db5ed23d044ddf4f3bc6e5dbfa6bb3f9c73d8fcff5224506a41d5fa2d9af298",
+      "expected": "6db5ed23d044ddf4f3bc6e5dbfa6bb3f9c73d8fcff5224506a41d5fa2d9af298",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-xitang.js",
+      "bytes": 18082,
+      "sha256": "6b7a8fc8d875aed459fd5e662b1fd33b444717cdb5025fb87f28562066c454a2",
+      "expected": "6b7a8fc8d875aed459fd5e662b1fd33b444717cdb5025fb87f28562066c454a2",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-xiuhu.js",
+      "bytes": 23910,
+      "sha256": "585cb7daf3f7906f29278887bd7370b57ca41984973222f47d7ff78edef05e74",
+      "expected": "585cb7daf3f7906f29278887bd7370b57ca41984973222f47d7ff78edef05e74",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jiaxing-zhapu.js",
+      "bytes": 18175,
+      "sha256": "ebfe902d5e53d107dea4ac499386f7efd0930cadb5577531ab9711c3439136fc",
+      "expected": "ebfe902d5e53d107dea4ac499386f7efd0930cadb5577531ab9711c3439136fc",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jieyang.js",
+      "bytes": 10989,
+      "sha256": "794d81cb029972ee993e18410042ac0c2d2d50d2c2890cff971583533edf9a65",
+      "expected": "794d81cb029972ee993e18410042ac0c2d2d50d2c2890cff971583533edf9a65",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jingshan-shuangxi.js",
+      "bytes": 19734,
+      "sha256": "704d27b1f00aa20f72f0be13e9e5417650584be78fd45bba46f6caba5fdfc3f0",
+      "expected": "704d27b1f00aa20f72f0be13e9e5417650584be78fd45bba46f6caba5fdfc3f0",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/jinhua.js",
+      "bytes": 24596,
+      "sha256": "086f6fcc2de93b29492a78c3fe55d97000d5a0e3eb528fe4bf3286d07c00788f",
+      "expected": "086f6fcc2de93b29492a78c3fe55d97000d5a0e3eb528fe4bf3286d07c00788f",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/liangzhu-village.js",
+      "bytes": 18644,
+      "sha256": "f0cf1e1802a21dc9789f4331dfc818b35ffef1d73c1c40d6ebaf8ea4f89483ee",
+      "expected": "f0cf1e1802a21dc9789f4331dfc818b35ffef1d73c1c40d6ebaf8ea4f89483ee",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/lijiaxiang-roads.js",
+      "bytes": 26359,
+      "sha256": "f261d057239a9c58e137f2533392d84c7311e46490f4272fe52c1b4e17cff9ee",
+      "expected": "f261d057239a9c58e137f2533392d84c7311e46490f4272fe52c1b4e17cff9ee",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/longshan-chuanbu.js",
+      "bytes": 14813,
+      "sha256": "98ef8c0ec9093ca4cdd2cb112e6fed6f8741d7c8e20e7f02ac99a52977dd34c7",
+      "expected": "98ef8c0ec9093ca4cdd2cb112e6fed6f8741d7c8e20e7f02ac99a52977dd34c7",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/miaoxin-road-return.js",
+      "bytes": 16110,
+      "sha256": "dfb393c86ceb4abf565d02cf2c488dc5831b4c7764bbe4c76374c39ea20f8204",
+      "expected": "dfb393c86ceb4abf565d02cf2c488dc5831b4c7764bbe4c76374c39ea20f8204",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/mogan.js",
+      "bytes": 16366,
+      "sha256": "c67f13170f566a3b869ea6c74e73722c5ed196c8b5cd3e054c823941e69ddd87",
+      "expected": "c67f13170f566a3b869ea6c74e73722c5ed196c8b5cd3e054c823941e69ddd87",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/nanhu.js",
+      "bytes": 25670,
+      "sha256": "b5cf94720810b29e59ca6df05dd61b51f46088fb3b2d85ad086e35b009b81d2f",
+      "expected": "b5cf94720810b29e59ca6df05dd61b51f46088fb3b2d85ad086e35b009b81d2f",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/nanjing-huanglongxian.js",
+      "bytes": 17175,
+      "sha256": "c4c503fa0d62f8d604e1dd6fa38a07c1e6cfd721aee96a584dbcecc899b1dd01",
+      "expected": "c4c503fa0d62f8d604e1dd6fa38a07c1e6cfd721aee96a584dbcecc899b1dd01",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/nanjing-laoshan.js",
+      "bytes": 15534,
+      "sha256": "de4752718f110e414a51cbf9f4c543f23854c9b62a927864789f5915b6b64819",
+      "expected": "de4752718f110e414a51cbf9f4c543f23854c9b62a927864789f5915b6b64819",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/nanjing-wuxiangshan.js",
+      "bytes": 14546,
+      "sha256": "b5d3b452bb1285fff04e4c8cfa5f24f4ef6ab6d180fdde34abc8f1af5e8b6c30",
+      "expected": "b5d3b452bb1285fff04e4c8cfa5f24f4ef6ab6d180fdde34abc8f1af5e8b6c30",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/nanxun-city-ring.js",
+      "bytes": 16301,
+      "sha256": "700ee9aa926e661e1af2ab8b97c49830bbb5c6071ae046bd3006490395ef8ed1",
+      "expected": "700ee9aa926e661e1af2ab8b97c49830bbb5c6071ae046bd3006490395ef8ed1",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/order.js",
+      "bytes": 1840,
+      "sha256": "5f65b7f208b510b77aa546cd9f85b64477f7dd9e2c6f543f6097778e5fd83254",
+      "expected": "5f65b7f208b510b77aa546cd9f85b64477f7dd9e2c6f543f6097778e5fd83254",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/puyang.js",
+      "bytes": 15351,
+      "sha256": "327d335cf08f8b9653819e7e2ea5ae57c0c0eeb4a8eae404e14dbf351bd2cac4",
+      "expected": "327d335cf08f8b9653819e7e2ea5ae57c0c0eeb4a8eae404e14dbf351bd2cac4",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/qiandao-center.js",
+      "bytes": 46043,
+      "sha256": "a89cdea8a7181418e926b956244bf9900d0cb6d1d69af1eb2ad0606bd4509009",
+      "expected": "a89cdea8a7181418e926b956244bf9900d0cb6d1d69af1eb2ad0606bd4509009",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/qiandao-loop.js",
+      "bytes": 45608,
+      "sha256": "ff5e377a845f2f7d0b46bc8ec10aa1fb612e538fa8abed4ce87060b1a194ab6f",
+      "expected": "ff5e377a845f2f7d0b46bc8ec10aa1fb612e538fa8abed4ce87060b1a194ab6f",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/qiandao-northeast.js",
+      "bytes": 26028,
+      "sha256": "d241f49561b18696d1a4e78b4b6f65536cef4205e9bf0c1928d39a021c290e7c",
+      "expected": "d241f49561b18696d1a4e78b4b6f65536cef4205e9bf0c1928d39a021c290e7c",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/qiandao-shangjiang.js",
+      "bytes": 24394,
+      "sha256": "33cdbfbaf61b79741ce827edcc3a32479179b6986fd0d011f71756cbca8afb86",
+      "expected": "33cdbfbaf61b79741ce827edcc3a32479179b6986fd0d011f71756cbca8afb86",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/qiandao.js",
+      "bytes": 31138,
+      "sha256": "82265d6e2b9befcb17edcf04a9a4348ad416f5ac960a196b17f0e91cb19ba2ba",
+      "expected": "82265d6e2b9befcb17edcf04a9a4348ad416f5ac960a196b17f0e91cb19ba2ba",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/qianjiang.js",
+      "bytes": 17571,
+      "sha256": "770dcb93f92237d8a69a3c2b5c91236aa79b2223cbe5a059a525d94daaa4ac3d",
+      "expected": "770dcb93f92237d8a69a3c2b5c91236aa79b2223cbe5a059a525d94daaa4ac3d",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/qiantangpark.js",
+      "bytes": 8424,
+      "sha256": "e78bfd1d9ea9505f5659e954b21b3e9fc4a7476ebf0baf7282486d672b76647f",
+      "expected": "e78bfd1d9ea9505f5659e954b21b3e9fc4a7476ebf0baf7282486d672b76647f",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/shantou.js",
+      "bytes": 11181,
+      "sha256": "d9dd78ca8a098a9ff9bae32e8c9e581ff458e58b93072e03a40406fc4a0634c9",
+      "expected": "d9dd78ca8a098a9ff9bae32e8c9e581ff458e58b93072e03a40406fc4a0634c9",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/shuanglong.js",
+      "bytes": 12880,
+      "sha256": "7f708ec1ae2756b937d3cdad871f55dba1a5fb0070a72a1e7929b1091f62b2a0",
+      "expected": "7f708ec1ae2756b937d3cdad871f55dba1a5fb0070a72a1e7929b1091f62b2a0",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/taihu-nine-long.js",
+      "bytes": 17684,
+      "sha256": "18b5ad076abab63912620f3c764af62128bf51e03291704258a5b80bad6346c0",
+      "expected": "18b5ad076abab63912620f3c764af62128bf51e03291704258a5b80bad6346c0",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/tongjianhu.js",
+      "bytes": 16580,
+      "sha256": "ef65fab771c9fc0f9d3c42226d95800b45d8736d30fbb52762bbb430204aa570",
+      "expected": "ef65fab771c9fc0f9d3c42226d95800b45d8736d30fbb52762bbb430204aa570",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/tonglu.js",
+      "bytes": 18928,
+      "sha256": "12f2f913423d88a6eb647588a5c27cdf39ca2cb2d390ef84fbcbab5a325f2224",
+      "expected": "12f2f913423d88a6eb647588a5c27cdf39ca2cb2d390ef84fbcbab5a325f2224",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/wengjin.js",
+      "bytes": 40348,
+      "sha256": "ef222977eb770c7dfac45760d23bced3dad3cc20e7854c8c9e8963fcf5a412e0",
+      "expected": "ef222977eb770c7dfac45760d23bced3dad3cc20e7854c8c9e8963fcf5a412e0",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/westlake.js",
+      "bytes": 115266,
+      "sha256": "f250df7fcaf45d5678bd5d2c7b6aa79ae9b72cffa0983b9ba9e35308391c4c0d",
+      "expected": "f250df7fcaf45d5678bd5d2c7b6aa79ae9b72cffa0983b9ba9e35308391c4c0d",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/xianghu.js",
+      "bytes": 79678,
+      "sha256": "a00dd60747a9a1ad688555f542515094bba38c76e5707773eebbfaa4585bac31",
+      "expected": "a00dd60747a9a1ad688555f542515094bba38c76e5707773eebbfaa4585bac31",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/xiasha-riverside.js",
+      "bytes": 18691,
+      "sha256": "ffacf61e184c19d2db38a54dd44967850bbc4e29927c9767a797600c646b9caf",
+      "expected": "ffacf61e184c19d2db38a54dd44967850bbc4e29927c9767a797600c646b9caf",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/xiazhuhu-west-road-return.js",
+      "bytes": 17818,
+      "sha256": "e4495149e98cb2670c5f42abbb04695ead96d2de7382aad78bed6126801edbbe",
+      "expected": "e4495149e98cb2670c5f42abbb04695ead96d2de7382aad78bed6126801edbbe",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/xishanyang-ring.js",
+      "bytes": 15298,
+      "sha256": "1f2b18275afb9192db29c803d9e20c44842d591a881519492ff2111d3cf5051a",
+      "expected": "1f2b18275afb9192db29c803d9e20c44842d591a881519492ff2111d3cf5051a",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/yigao.js",
+      "bytes": 11115,
+      "sha256": "d44fb27304dea74a14607969b1712c053ffd9f525195601739ad6a30adfcf8ea",
+      "expected": "d44fb27304dea74a14607969b1712c053ffd9f525195601739ad6a30adfcf8ea",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/yucun-north-road.js",
+      "bytes": 17552,
+      "sha256": "4e218a0e0888934786884bbebca0db2cfce984734ed8e316680e214dfb23d21f",
+      "expected": "4e218a0e0888934786884bbebca0db2cfce984734ed8e316680e214dfb23d21f",
+      "match": true
+    },
+    {
+      "path": "src/data/routes/yucun.js",
+      "bytes": 12147,
+      "sha256": "5b61aaa817752634bd589988e81b73b0536a3834642d1c888447ec8412ef76d3",
+      "expected": "5b61aaa817752634bd589988e81b73b0536a3834642d1c888447ec8412ef76d3",
+      "match": true
+    },
+    {
+      "path": "src/domain/catalog-summary.js",
+      "bytes": 1343,
+      "sha256": "cbd2222f5fe7258542e9ed523848457e09bacc13ff3fb35f6f6d50133897ebfa",
+      "expected": "cbd2222f5fe7258542e9ed523848457e09bacc13ff3fb35f6f6d50133897ebfa",
+      "match": true
+    },
+    {
+      "path": "src/domain/route-filters.js",
+      "bytes": 1489,
+      "sha256": "7826bf3c330328329113c556b9342f91b00fbaed51d1fea757bae769cf7d9ce6",
+      "expected": "7826bf3c330328329113c556b9342f91b00fbaed51d1fea757bae769cf7d9ce6",
+      "match": true
+    },
+    {
+      "path": "src/domain/route-groups.js",
+      "bytes": 241,
+      "sha256": "699f040b09869159c71f74e60d221c82ce9786c4e9ad4e771dd064f98a681013",
+      "expected": "699f040b09869159c71f74e60d221c82ce9786c4e9ad4e771dd064f98a681013",
+      "match": true
+    },
+    {
+      "path": "src/domain/route-navigation.js",
+      "bytes": 1248,
+      "sha256": "6e616e69f30bfa363b98baa775178bf01598b77f341187f8eef66c47c1469abd",
+      "expected": "6e616e69f30bfa363b98baa775178bf01598b77f341187f8eef66c47c1469abd",
+      "match": true
+    },
+    {
+      "path": "src/domain/route-waypoints.js",
+      "bytes": 4341,
+      "sha256": "73a6d8b342a1280bbb9d04c6e2a860a8e374f1bc72ac76dbc9f9b5510a3d1c58",
+      "expected": "73a6d8b342a1280bbb9d04c6e2a860a8e374f1bc72ac76dbc9f9b5510a3d1c58",
+      "match": true
+    },
+    {
+      "path": "src/features/favorites/storage.js",
+      "bytes": 493,
+      "sha256": "ae653a9337a4547118d1ec38dfcfcb7548d49eda9dde6ab2f10796e16967ee02",
+      "expected": "ae653a9337a4547118d1ec38dfcfcb7548d49eda9dde6ab2f10796e16967ee02",
+      "match": true
+    },
+    {
+      "path": "src/features/filters/index.js",
+      "bytes": 1058,
+      "sha256": "0502b27a68a21316f722a31747ad8ac19e024f0d18945d06fac94b98ea19115f",
+      "expected": "0502b27a68a21316f722a31747ad8ac19e024f0d18945d06fac94b98ea19115f",
+      "match": true
+    },
+    {
+      "path": "src/features/map/controller.js",
+      "bytes": 4984,
+      "sha256": "b9a4ccc651cfffa108ce28dc0a8c9cb360cae3bef9a71de526a4b8f66cf16640",
+      "expected": "b9a4ccc651cfffa108ce28dc0a8c9cb360cae3bef9a71de526a4b8f66cf16640",
+      "match": true
+    },
+    {
+      "path": "src/features/map/renderer.js",
+      "bytes": 12128,
+      "sha256": "86488227e0df35ff4fb956fb0aa9006012134d0f5ba66a45697a077d6a1f0d41",
+      "expected": "86488227e0df35ff4fb956fb0aa9006012134d0f5ba66a45697a077d6a1f0d41",
+      "match": true
+    },
+    {
+      "path": "src/features/photos/index.js",
+      "bytes": 4307,
+      "sha256": "c43c873de0ca387904bcfa4991dd189d665665d04dc167a5bd0a5ae274f8556d",
+      "expected": "c43c873de0ca387904bcfa4991dd189d665665d04dc167a5bd0a5ae274f8556d",
+      "match": true
+    },
+    {
+      "path": "src/features/research/index.js",
+      "bytes": 5315,
+      "sha256": "5188530f4c71b8de77a9e2faa2a93e12a8c1d73d45cf4a39dba69070af387b77",
+      "expected": "5188530f4c71b8de77a9e2faa2a93e12a8c1d73d45cf4a39dba69070af387b77",
+      "match": true
+    },
+    {
+      "path": "src/features/routes/card.js",
+      "bytes": 2809,
+      "sha256": "f8a76db237433d8f48d65d621ae88696b2fa6a8d4a4a5678302af940c5229c9f",
+      "expected": "f8a76db237433d8f48d65d621ae88696b2fa6a8d4a4a5678302af940c5229c9f",
+      "match": true
+    },
+    {
+      "path": "src/features/routes/detail.js",
+      "bytes": 5945,
+      "sha256": "750488209e57686fa8cc7054ec55c9b7df02ec214f0954c0c504f47b7d51342a",
+      "expected": "750488209e57686fa8cc7054ec55c9b7df02ec214f0954c0c504f47b7d51342a",
+      "match": true
+    },
+    {
+      "path": "src/features/routes/full-route.js",
+      "bytes": 3561,
+      "sha256": "f18d14f6cb4260be9517be90ca228d0ae0c356c588bc806867bda436561ed602",
+      "expected": "f18d14f6cb4260be9517be90ca228d0ae0c356c588bc806867bda436561ed602",
+      "match": true
+    },
+    {
+      "path": "src/features/routes/supply.js",
+      "bytes": 2169,
+      "sha256": "35e4b165ef1ee72f26c491eefc6843bec846c65fc206e59d372512f8bdc08f89",
+      "expected": "35e4b165ef1ee72f26c491eefc6843bec846c65fc206e59d372512f8bdc08f89",
+      "match": true
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 49,
+      "sha256": "b5f17ac9cfb0812f8fdafe24429ac3646e72ed923d2e45544c21c5f93d11e852",
+      "expected": "b5f17ac9cfb0812f8fdafe24429ac3646e72ed923d2e45544c21c5f93d11e852",
+      "match": true
+    },
+    {
+      "path": "src/shared/coordinates.js",
+      "bytes": 1102,
+      "sha256": "346fde19586e761c930a26032ae6beb929dcc5e1bd520131c1ce002af3840c65",
+      "expected": "346fde19586e761c930a26032ae6beb929dcc5e1bd520131c1ce002af3840c65",
+      "match": true
+    },
+    {
+      "path": "src/shared/dom.js",
+      "bytes": 272,
+      "sha256": "09971431dd5b58bbfd47cd029dae755f82b98e24e4824ad4b27433a22d358606",
+      "expected": "09971431dd5b58bbfd47cd029dae755f82b98e24e4824ad4b27433a22d358606",
+      "match": true
+    },
+    {
+      "path": "src/shared/feedback.js",
+      "bytes": 266,
+      "sha256": "6248f9d0ab0203d973dc371727eb1628d492dbf7ee0cfc9e567b50be1922b97b",
+      "expected": "6248f9d0ab0203d973dc371727eb1628d492dbf7ee0cfc9e567b50be1922b97b",
+      "match": true
+    },
+    {
+      "path": "src/shared/links.js",
+      "bytes": 179,
+      "sha256": "0d9cebfea768b15da1be0d1f84663189dabce8e44c8ad74d12dced6a067b9fd2",
+      "expected": "0d9cebfea768b15da1be0d1f84663189dabce8e44c8ad74d12dced6a067b9fd2",
+      "match": true
+    },
+    {
+      "path": "src/shared/navigation.js",
+      "bytes": 3025,
+      "sha256": "fb886ab25cb68c70a5c4f66d582098881c5dbc4017eb9ffb18815557e97d1b2c",
+      "expected": "fb886ab25cb68c70a5c4f66d582098881c5dbc4017eb9ffb18815557e97d1b2c",
+      "match": true
+    },
+    {
+      "path": "assets/maps/shantou-nanbin-road.svg",
+      "bytes": 55946,
+      "sha256": "57addfac1e546e45a9f368963082ee02d8ebe09a17abb695408acd0db24cd1a6",
+      "expected": "57addfac1e546e45a9f368963082ee02d8ebe09a17abb695408acd0db24cd1a6",
+      "match": true
+    },
+    {
+      "path": "assets/maps/shantou-nanbin-road.png",
+      "bytes": 318838,
+      "sha256": "a8b3c21b5b82595e575a0b12ae6ca8861a690fc536883f87a5b313c8ea1e3fa8",
+      "expected": "a8b3c21b5b82595e575a0b12ae6ca8861a690fc536883f87a5b313c8ea1e3fa8",
+      "match": true
+    },
+    {
+      "path": "assets/maps/chaozhou-hanjiang-east-road.svg",
+      "bytes": 62849,
+      "sha256": "3a99f56e906dcff6d5060332426acbf836ddd873aa15bb5bb558f0de0a325336",
+      "expected": "3a99f56e906dcff6d5060332426acbf836ddd873aa15bb5bb558f0de0a325336",
+      "match": true
+    },
+    {
+      "path": "assets/maps/chaozhou-hanjiang-east-road.png",
+      "bytes": 314799,
+      "sha256": "29800b8d25fa253f76c7a4cae91aaef46baf59bdf5a2b80bec08ef1e8635a3dc",
+      "expected": "29800b8d25fa253f76c7a4cae91aaef46baf59bdf5a2b80bec08ef1e8635a3dc",
+      "match": true
+    },
+    {
+      "path": "assets/maps/jieyang-rongjiang-road.svg",
+      "bytes": 127721,
+      "sha256": "64f7bbfc93aa050f2341d4189d3027ebee1e5ee2c47d459ea746f9d6f627b2c4",
+      "expected": "64f7bbfc93aa050f2341d4189d3027ebee1e5ee2c47d459ea746f9d6f627b2c4",
+      "match": true
+    },
+    {
+      "path": "assets/maps/jieyang-rongjiang-road.png",
+      "bytes": 434289,
+      "sha256": "ba20f8615f0d1af53e212acaa6c647634312314505d0e92c7c6b63c901d15100",
+      "expected": "ba20f8615f0d1af53e212acaa6c647634312314505d0e92c7c6b63c901d15100",
+      "match": true
+    }
+  ]
+}

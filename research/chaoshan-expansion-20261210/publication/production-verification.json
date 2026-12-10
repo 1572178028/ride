@@ -1,0 +1,45 @@
+{
+  "verifiedAt": "2026-12-10T09:22:54.699132+00:00",
+  "commit": "d38363a2f99faa9c2f47a20317727d6f759ca63e",
+  "productionUrl": "https://ride-b00.pages.dev/",
+  "browser": {
+    "routes": 78,
+    "desktop": 1440,
+    "mobile": 390,
+    "errors": []
+  },
+  "browserExitCode": 0,
+  "browserAdaptation": "Existing browser regression with production base URL and read-only focus diagnostics; no assertion removed or relaxed",
+  "matchingRuntimeResourceCount": 107,
+  "httpAudit": "production-cloudflare-assets.json",
+  "cssAudit": "production-css-assets.json",
+  "frozenInputCount": 421,
+  "changedFrozenInputs": [],
+  "screenshots": [
+    "ride-chaozhou-hanjiang-east-road-map-1440-root.png",
+    "ride-chaozhou-hanjiang-east-road-map-390-root.png",
+    "ride-jieyang-rongjiang-road-map-1440-root.png",
+    "ride-jieyang-rongjiang-road-map-390-root.png",
+    "ride-shantou-nanbin-road-map-1440-root.png",
+    "ride-shantou-nanbin-road-map-390-root.png"
+  ],
+  "earlierFailedRuns": [
+    "production-cloudflare.log: old 51-card catalogue before updated resources became visible",
+    "production-cloudflare-retry.log and production-cloudflare-final.log: keyboard scroll check at fixed 200ms",
+    "production-github-pages.log: page navigation timeout"
+  ],
+  "githubPages": {
+    "url": "https://1572178028.github.io/ride/",
+    "deploymentConclusion": "success",
+    "browserVerified": false,
+    "reason": "Local TLS/SSL timeout; standard HTTP/1.1 and web reader also unavailable"
+  },
+  "release": {
+    "isDraft": false,
+    "isPrerelease": false,
+    "name": "V 3.6.42",
+    "publishedAt": "2026-12-10T09:02:08Z",
+    "tagName": "v3.6.42",
+    "url": "https://github.com/1572178028/ride/releases/tag/v3.6.42"
+  }
+}
