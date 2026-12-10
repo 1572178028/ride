@@ -27,7 +27,8 @@ description: 为骑遇 Ride Atlas 项目按用户给出的城市、区县、湖�
 - 城市按实际地级行政区、省份按省级行政区去重；区县、海宁等县级市和页面筛选分组不单独计为新增城市。
 - 更新版本及变更日志，记录基线、正式路线/城市/省份增量、关键来源、验证结果和剩余限制。完成相关目录测试、地图资源、桌面和手机交互验证后，提交开发分支，再合并到 `main`。必要检查失败或正式收录条件未满足则保留开发分支，不声称完成路线或合并。
 - 新增线路完成后必须记录 Release：合并后的提交创建 `vX.Y.Z` 标签，推送 `main`、开发分支及标签，并创建对应 GitHub Release（标题 `V X.Y.Z`），正文包含新增线路、城市/省份、主要变化、关键来源、验证结果和未完成的限制。遵循会话授权；本次用户已要求完成后记录 Release，后续任务仍按各自授权执行。
-- 仓库已有 `.github/workflows/release.yml`，用户已明确授权其 `contents:write` 权限。版本与Release正文准备好后，先推送版本标签，再推送main触发发布；任务校验标签版本、main祖先关系及目录检查，并从标签读取正文。实际核对Actions与Release结果，已有Release不覆盖。
+- 仓库已有 `.github/workflows/release.yml`，用户已明确授权其 `contents:write` 权限。版本与 Release 正文准备好后，先推送版本标签，再推送 `main` 触发发布。任务从触发工作流的 `main` 提交读取 `research/releases/vX.Y.Z.md` 并运行目录检查。对应版本标签必须存在、版本匹配，且标签所指提交必须是 `main` 的祖先。旧标签保持原位。实际核对 Actions 与 Release 结果。
+- Release 正文须恰有一对 `<!-- ride-atlas:code-update:start -->` 和 `<!-- ride-atlas:code-update:end -->`，用它们包住末尾的验证与维护记录，路线介绍和使用条件留在标记外。首次发布由标记外引言与管理区组成。后续仅添加或替换管理区，保留已有的非管理正文。发布前可用实际正文、仓库和 `git rev-parse HEAD` 得到的提交调用 `scripts/lib/release-notes.cjs` 的 `composeReleaseNotes` 做最小格式检查，确认引言保留且两个标记各出现一次。
 - 禁止强推或覆盖无关改动。本地提交、合并、标签、远程推送、GitHub Release 和线上核查逐项报告实际状态；网络/权限失败时保存本地 Release 正文，不把文件冒充远程已发布 Release，不对同一版本重复发布。
 
 ## 六项交付门槛

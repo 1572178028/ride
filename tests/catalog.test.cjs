@@ -12,7 +12,7 @@ function km(a, b) {
   return 12742 * Math.atan2(Math.sqrt(q), Math.sqrt(1 - q));
 }
 test('route IDs and map paths are unique and complete', () => {
-  assert.equal(app.ROUTES.length, 75);
+  assert.equal(app.ROUTES.length, 78);
   assert.equal(new Set(app.ROUTES.map(route => route.id)).size, app.ROUTES.length);
   for (const route of app.ROUTES) {
     const points = app.MAP_DATA.paths[route.id];
@@ -21,6 +21,14 @@ test('route IDs and map paths are unique and complete', () => {
       assert.ok(point.length === 2 && point.every(Number.isFinite), route.id);
       if (route.cityGroup === 'guangzhou') {
         assert.ok(point[0] > 113 && point[0] < 114 && point[1] > 22.5 && point[1] < 23.5, route.id);
+      } else if (['shantou', 'chaozhou', 'jieyang'].includes(route.cityGroup)) {
+        const bounds = {
+          shantou: [116.685, 116.735, 23.31, 23.34],
+          chaozhou: [116.65, 116.67, 23.645, 23.68],
+          jieyang: [116.35, 116.40, 23.53, 23.56],
+        };
+        const [west, east, south, north] = bounds[route.cityGroup];
+        assert.ok(point[0] > west && point[0] < east && point[1] > south && point[1] < north, route.id);
       } else if (route.cityGroup === 'nanjing') {
         assert.ok(point[0] > 118 && point[0] < 119.3 && point[1] > 31.2 && point[1] < 33, route.id);
       } else {
@@ -31,11 +39,11 @@ test('route IDs and map paths are unique and complete', () => {
     if (route.shape !== '原路往返') assert.ok(km(points[0], points.at(-1)) < 0.01, `${route.id}: closed loop`);
   }
 });
-test('distance variants belong to fifty-five route families across fifty-one browsing areas', () => {
+test('distance variants belong to fifty-eight route families across fifty-four browsing areas', () => {
   const mains = app.ROUTES.filter(route => route.id === route.familyId);
-  assert.equal(mains.length, 55);
-  assert.equal(app.ROUTE_METADATA.familyCount, 55);
-  assert.equal(app.ROUTE_METADATA.regionCount, 51);
+  assert.equal(mains.length, 58);
+  assert.equal(app.ROUTE_METADATA.familyCount, 58);
+  assert.equal(app.ROUTE_METADATA.regionCount, 54);
   for (const variant of app.ROUTES) {
     const main = mains.find(route => route.id === variant.familyId);
     assert.ok(main, variant.id);
@@ -75,7 +83,8 @@ test('Puyang is published with explicitly conditional parking and counted connec
 test('displayed distances match stored road geometry, counting return trips', () => {
   for (const route of app.ROUTES) {
     const points = app.MAP_DATA.paths[route.id];
-    const measured = points.slice(1).reduce((sum, point, i) => sum + km(points[i], point), 0) * (route.shape === '原路往返' ? 2 : 1);
+    const onlyOutbound = route.shape === '原路往返' && km(points[0], points.at(-1)) > 0.01;
+    const measured = points.slice(1).reduce((sum, point, i) => sum + km(points[i], point), 0) * (onlyOutbound ? 2 : 1);
     assert.ok(Math.abs(measured - route.distance) < 0.25, `${route.id}: ${measured} vs ${route.distance}`);
     for (let i = 1; i < points.length; i++) assert.ok(km(points[i - 1], points[i]) < 2, `${route.id}: discontinuity`);
   }
@@ -93,7 +102,7 @@ test('every plan preserves parking evidence and exposes overnight restrictions',
     assert.ok(route.parking.id || route.parking.poiid);
     assert.ok(route.parking.condition && route.parking.evidence);
     assert.match(route.parking.source, /^https?:\/\//);
-    assert.equal(route.parking.checked, route.cityGroup === 'guangzhou' ? '2026-12-09' : route.cityGroup === 'nanjing' ? '2026-11-20' : ['qiandao-center','qiandao-loop'].includes(route.region)?'2026-10-30':route.id.startsWith('jiaxing-')?'2026-10-27':['xishanyang-ring','longshan-chuanbu','miaoxin-road-return','xiazhuhu-west-road-return','nanxun-city-ring','taihu-nine-long'].includes(route.id)?'2026-10-27':['qiandao-shangjiang','qiandao-northeast'].includes(route.id)?'2026-10-26':['jingshan-shuangxi','liangzhu-village','chaoshan','xiasha-riverside','lijiaxiang-roads','hefu-digang'].includes(route.region)?'2026-10-23':route.id==='tongjianhu-south'?'2026-10-22':['shuanglong-road','eastlake-outskirts'].includes(route.id)?'2026-10-21':['puyang-greenway','badu-ginkgo-road','yigao-village-road'].includes(route.id)?'2026-10-20':['meiling-south-road','westlake-hills-loop'].includes(route.id) ? '2026-10-19' : ['huaxi','nanhu','jinhua','canal','binjiang','qianjiang'].includes(route.region) ? '2026-10-16' : '2026-10-15');
+    assert.equal(route.parking.checked, ['shantou','chaozhou','jieyang'].includes(route.cityGroup) ? '2026-12-10' : route.cityGroup === 'guangzhou' ? '2026-12-09' : route.cityGroup === 'nanjing' ? '2026-11-20' : ['qiandao-center','qiandao-loop'].includes(route.region)?'2026-10-30':route.id.startsWith('jiaxing-')?'2026-10-27':['xishanyang-ring','longshan-chuanbu','miaoxin-road-return','xiazhuhu-west-road-return','nanxun-city-ring','taihu-nine-long'].includes(route.id)?'2026-10-27':['qiandao-shangjiang','qiandao-northeast'].includes(route.id)?'2026-10-26':['jingshan-shuangxi','liangzhu-village','chaoshan','xiasha-riverside','lijiaxiang-roads','hefu-digang'].includes(route.region)?'2026-10-23':route.id==='tongjianhu-south'?'2026-10-22':['shuanglong-road','eastlake-outskirts'].includes(route.id)?'2026-10-21':['puyang-greenway','badu-ginkgo-road','yigao-village-road'].includes(route.id)?'2026-10-20':['meiling-south-road','westlake-hills-loop'].includes(route.id) ? '2026-10-19' : ['huaxi','nanhu','jinhua','canal','binjiang','qianjiang'].includes(route.region) ? '2026-10-16' : '2026-10-15');
     assert.match(route.parking.verification, /读取|声明|对照/);
     if (route.parking.feeType === 'free') assert.equal(route.parking.price, '¥0');
     else { assert.ok(['paid','unknown'].includes(route.parking.feeType)); assert.notEqual(route.parking.price, '¥0'); assert.ok(route.parking.priceSummary && route.parking.condition); }
@@ -110,10 +119,10 @@ test('every plan preserves parking evidence and exposes overnight restrictions',
     }
     assert.equal(route.dedicated, false, 'shared paths must not become dedicated cycleways');
   }
-  assert.equal(app.ROUTE_METADATA.parkingCount, 56);
-  assert.equal(app.ROUTE_METADATA.freeParkingCount, 38);
-  assert.equal(app.ROUTE_METADATA.paidParkingCount, 11);
-  assert.equal(app.ROUTE_METADATA.shopCount, 95, 'shared stores must be counted once');
+  assert.equal(app.ROUTE_METADATA.parkingCount, 59);
+  assert.equal(app.ROUTE_METADATA.freeParkingCount, 39);
+  assert.equal(app.ROUTE_METADATA.paidParkingCount, 13);
+  assert.equal(app.ROUTE_METADATA.shopCount, 99, 'shared stores must be counted once');
 });
 test('all supply types render distinct markers, names, evidence status and per-type filtering', () => {
   for (const route of app.ROUTES) {
@@ -218,7 +227,7 @@ test('Huzhou preserves historical research after independent short routes are ad
 
 test('paid routes keep reference charges separate from free parking and unpublished policies', () => {
   const paid = app.ROUTES.filter(r => r.parking.feeType === 'paid');
-  assert.deepEqual(Array.from(paid, r => r.id).sort(), ['badu-ginkgo-road', 'binjiang-wentao-night', 'binjiang-wentao-short-night', 'canal-streets', 'guangzhou-bio-island-road', 'guangzhou-university-outer-road', 'mogan-foothills', 'nanjing-laoshan-qizhen', 'qianjiang-city-night', 'tongjianhu-south', 'westlake-beishan-night', 'westlake-hills-loop', 'westlake-nanshan-night', 'westlake-road', 'westlake-tea-road', 'yucun-north-road', 'yucun-villages']);
+  assert.deepEqual(Array.from(paid, r => r.id).sort(), ['badu-ginkgo-road', 'binjiang-wentao-night', 'binjiang-wentao-short-night', 'canal-streets', 'chaozhou-hanjiang-east-road', 'guangzhou-bio-island-road', 'guangzhou-university-outer-road', 'jieyang-rongjiang-road', 'mogan-foothills', 'nanjing-laoshan-qizhen', 'qianjiang-city-night', 'tongjianhu-south', 'westlake-beishan-night', 'westlake-hills-loop', 'westlake-nanshan-night', 'westlake-road', 'westlake-tea-road', 'yucun-north-road', 'yucun-villages']);
   for (const r of paid) {
     assert.notEqual(r.parking.price, '¥0');
     assert.ok(r.parking.namedNavigation, 'area pins must use name lookup');
@@ -235,7 +244,7 @@ test('paid routes keep reference charges separate from free parking and unpublis
   const mogan = paid.find(r => r.region === 'mogan');
   assert.match(mogan.parking.condition, /30分钟/);
   assert.match(mogan.parking.condition, /参考价格/);
-  assert.equal(app.ROUTES.filter(r => r.parking.feeType === 'free').length, 47);
+  assert.equal(app.ROUTES.filter(r => r.parking.feeType === 'free').length, 48);
 });
 
 test('research previews use real edges and never draw a free parking pin', () => {
@@ -255,9 +264,9 @@ test('research previews use real edges and never draw a free parking pin', () =>
 });
 
 test('new cities and parking fee categories remain explicit and deduplicated', () => {
-  assert.equal(app.ROUTE_METADATA.cityCount, 7);
+  assert.equal(app.ROUTE_METADATA.cityCount, 10);
   assert.equal(app.ROUTE_METADATA.unknownParkingCount, 7);
-  assert.equal(app.ROUTE_METADATA.restSuggestionCount, 119);
+  assert.equal(app.ROUTE_METADATA.restSuggestionCount, 122);
   for (const r of app.ROUTES) {
     assert.ok(app.CITY_LABELS[r.cityGroup] && app.REGION_LABELS[r.region], r.id);
     if (['nanhu', 'jinhua', 'canal'].includes(r.region)) assert.equal(r.city, { nanhu: '嘉兴市', jinhua: '金华市', canal: '杭州市' }[r.region]);
@@ -525,8 +534,8 @@ test('Huzhou parking options distinguish user roadside defaults from known charg
  }
  assert.equal(app.ROUTES.find(r=>r.id==='badu-ginkgo-road').parking.feeType,'paid');
  assert.ok(options.find(p=>p.poiId==='7db98ae511fa742fd518b73a').note.includes('不是荻港古村门口'));
- assert.equal(app.ROUTE_METADATA.familyCount,55);
- assert.equal(app.ROUTE_METADATA.parkingCount,56,'research options are not formal parking starts');
+ assert.equal(app.ROUTE_METADATA.familyCount,58);
+ assert.equal(app.ROUTE_METADATA.parkingCount,59,'research options are not formal parking starts');
 });
 
 

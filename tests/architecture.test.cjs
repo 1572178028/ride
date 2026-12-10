@@ -6,8 +6,8 @@ const root = path.resolve(__dirname, "..");
 
 test("catalogue has one importable entry without browser globals", () => {
   const data = require("../src/data/index.js");
-  assert.equal(data.ROUTES.length, 75);
-  assert.equal(data.ROUTE_METADATA.familyCount, 55);
+  assert.equal(data.ROUTES.length, 78);
+  assert.equal(data.ROUTE_METADATA.familyCount, 58);
   assert.equal(globalThis.ROUTES, undefined);
   assert.equal(new Set(data.ROUTES.map((r) => r.id)).size, data.ROUTES.length);
 });
@@ -16,7 +16,7 @@ test("page and map generator consume modules instead of ordered global scripts",
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.match(html, /<script type="module" src="src\/main.js"><\/script>/);
   assert.equal([...html.matchAll(/<script\b/g)].length, 1);
-  assert.match(html, /id="total-parking">56</);
+  assert.match(html, /id="total-parking">59</);
   const generator = fs.readFileSync(
     path.join(root, "scripts/generate-maps.cjs"),
     "utf8",
@@ -41,17 +41,27 @@ test("migration retains catalogue order, geometry, sources and evidence", () => 
       );
     return value;
   };
-  for (const [key, digest] of Object.entries(expected)) {
-    const actual = crypto
-      .createHash("sha256")
-      .update(JSON.stringify(canonical(data[key])))
-      .digest("hex");
-    assert.equal(
-      actual,
-      digest,
-      key +
-        ": update this migration baseline only after reviewing intentional data changes",
-    );
+  const { summarizeCatalog } = require("../src/domain/catalog-summary.js");
+  const beforeChaoshan = require("./fixtures/catalog-before-chaoshan-sha256.json");
+  const priorKeys = object => Object.fromEntries(Object.entries(object).filter(([key]) => !/^(shantou|chaozhou|jieyang)(-|$)/.test(key)));
+  const priorRoutes = data.ROUTES.filter(route => !["shantou", "chaozhou", "jieyang"].includes(route.cityGroup));
+  const priorData = {
+    ...data,
+    ROUTES: priorRoutes,
+    MAP_DATA: { ...data.MAP_DATA, maps: priorKeys(data.MAP_DATA.maps), paths: priorKeys(data.MAP_DATA.paths) },
+    REGIONAL_PLANS: priorKeys(data.REGIONAL_PLANS),
+    ROUTE_METADATA: summarizeCatalog(priorRoutes, data.EXPANSION_CANDIDATES, "2026-12-09"),
+    CITY_LABELS: priorKeys(data.CITY_LABELS),
+    REGION_LABELS: priorKeys(data.REGION_LABELS),
+  };
+  for (const [catalog, baseline] of [[data, expected], [priorData, beforeChaoshan]]) {
+    for (const [key, digest] of Object.entries(baseline)) {
+      const actual = crypto
+        .createHash("sha256")
+        .update(JSON.stringify(canonical(catalog[key])))
+        .digest("hex");
+      assert.equal(actual, digest, `${key}: review intentional data changes against each baseline`);
+    }
   }
 });
 
@@ -60,8 +70,8 @@ test("Guangzhou addition retains every pre-existing catalogue fingerprint", () =
   const data = require("../src/data/index.js");
   const { summarizeCatalog } = require("../src/domain/catalog-summary.js");
   const expected = require("./fixtures/catalog-before-guangzhou-sha256.json");
-  const withoutGuangzhou = object => Object.fromEntries(Object.entries(object).filter(([key]) => !key.startsWith("guangzhou")));
-  const routes = data.ROUTES.filter(route => route.cityGroup !== "guangzhou");
+  const withoutGuangzhou = object => Object.fromEntries(Object.entries(object).filter(([key]) => !key.startsWith("guangzhou") && !/^(shantou|chaozhou|jieyang)(-|$)/.test(key)));
+  const routes = data.ROUTES.filter(route => !["guangzhou", "shantou", "chaozhou", "jieyang"].includes(route.cityGroup));
   const prior = {
     ...data, ROUTES: routes,
     MAP_DATA: { ...data.MAP_DATA, maps: withoutGuangzhou(data.MAP_DATA.maps), paths: withoutGuangzhou(data.MAP_DATA.paths) },

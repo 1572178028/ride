@@ -1,11 +1,11 @@
 {
-  "version": "3.3.39",
-  "date": "2026-12-09",
+  "version": "3.6.42",
+  "date": "2026-12-10",
   "status": "release",
-  "description": "新增广州生物岛道路环线、大学城西南外环绿道与海鸥岛北段往返。",
+  "description": "新增汕头礐石南滨、潮州韩江东岸和揭阳榕江北河南岸三条公共道路骑行主线。",
   "increments": {
     "routes": 3,
-    "cities": 1,
-    "provinces": 1
+    "cities": 3,
+    "provinces": 0
   }
 }

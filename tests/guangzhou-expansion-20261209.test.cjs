@@ -29,15 +29,17 @@ test('Guangzhou adds exactly three distinct formal families and one city', () =>
   assert.deepEqual(routes.map(r => r.id).sort(), [...ids].sort());
   assert.equal(new Set(routes.map(r => r.familyId)).size, 3);
   assert.ok(routes.every(r => r.id === r.familyId && r.city === '广州市'));
-  assert.equal(ROUTES.length, 75);
-  assert.equal(ROUTE_METADATA.familyCount, 55);
+  const prior = ROUTES.filter(route => !["shantou", "chaozhou", "jieyang"].includes(route.cityGroup));
+  assert.equal(prior.length, 75);
+  assert.equal(new Set(prior.map(route => route.familyId)).size, 55);
 });
 
 test('Guangzhou release metadata keeps the agreed version', () => {
-  const version = JSON.parse(fs.readFileSync('version.json', 'utf8'));
-  assert.equal(version.version, '3.3.39');
-  assert.equal(version.status, 'release');
-  assert.doesNotMatch(version.description, /本地|未发布/);
+  const changelog = fs.readFileSync('CHANGELOG.md', 'utf8');
+  const section = changelog.match(/## V 3\.3\.39 · 2026-12-09\n([\s\S]+?)(?=\n## )/);
+  assert.ok(section);
+  assert.match(section[1], /V3\.3\.39 首发已提交、推送、创建正式 Release 并上线/);
+  assert.match(section[1], /首发生产核验/);
 });
 
 test('five Guangzhou social originals disclose the public noncommercial scope and rights uncertainty', () => {

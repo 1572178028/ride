@@ -26,9 +26,9 @@ const server = http.createServer((req, res) => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, reducedMotion: 'reduce', acceptDownloads: true });
     watch(page); await page.goto(url); await page.waitForSelector('.route-card');
     assert.equal(await page.evaluate(() => innerWidth), 1440);
-    assert.equal(await page.locator('.route-card').count(), 51);
-    assert.equal(await page.locator('#total-plans').innerText(), '75');
-    assert.equal(await page.locator('#total-parking').innerText(), '56');
+    assert.equal(await page.locator('.route-card').count(), 54);
+    assert.equal(await page.locator('#total-plans').innerText(), '78');
+    assert.equal(await page.locator('#total-parking').innerText(), '59');
     const ids = ROUTES.map(r => r.id);
     const select = async (p, id) => { await p.evaluate(id => { location.hash = 'route=' + id; }, id); await p.waitForFunction(title => document.querySelector('#selected-heading h2').textContent === title, routeLookup[id].title); };
     const readyImage = async (target, image, { scroll = false } = {}) => {
@@ -197,7 +197,7 @@ const server = http.createServer((req, res) => {
     await page.selectOption('#city-filter', 'jinhua'); assert.equal(await page.locator('#region-filter').inputValue(), 'all');
     await page.selectOption('#city-filter', 'all'); await page.selectOption('#parking-filter', 'unknown'); assert.equal(await page.locator('.route-card').count(), 7);
     await page.selectOption('#lane-filter', 'dedicated'); assert.ok(await page.locator('#route-view').isHidden());
-    await page.locator('#clear-filters').click(); assert.equal(await page.locator('.route-card').count(), 51);
+    await page.locator('#clear-filters').click(); assert.equal(await page.locator('.route-card').count(), 54);
     await page.locator('#route-library').scrollIntoViewIfNeeded();
     assert.ok(await page.locator('#route-list').evaluate(el => el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === 'auto'));
     await page.locator('.card-select').last().click();
@@ -773,6 +773,69 @@ const server = http.createServer((req, res) => {
           if (photo.id === 'guangzhou-university-melo-outer-road') await target.screenshot({path: screenshotDir + '/ride-guangzhou-melo-photo-' + suffix + '.png'});
           await dialog.locator('.photo-close').click({ timeout: 15000 });
         }
+      }
+    }
+    const chaoshanChecks = [
+      { id: 'shantou-nanbin-road', city: 'shantou', name: '汕头市', parking: 'free', distance: 9.1, returnRide: false, mainVia: 6, backupVia: 4 },
+      { id: 'chaozhou-hanjiang-east-road', city: 'chaozhou', name: '潮州市', parking: 'paid', distance: 7.2, returnRide: true, mainVia: 8, backupVia: 7 },
+      { id: 'jieyang-rongjiang-road', city: 'jieyang', name: '揭阳市', parking: 'paid', distance: 9.1, returnRide: false, mainVia: 6, backupVia: 4 },
+    ];
+    for (const target of [page, mobile]) {
+      await target.selectOption('#region-filter', 'all');
+      for (const expected of chaoshanChecks) {
+        await target.selectOption('#city-filter', expected.city);
+        await target.selectOption('#region-filter', expected.city);
+        await target.selectOption('#parking-filter', expected.parking === 'free' ? 'paid' : 'free');
+        assert.equal(await target.locator('.route-card').count(), 0);
+        await target.selectOption('#parking-filter', expected.parking);
+        assert.equal(await target.locator('.route-card').count(), 1);
+        const card = target.locator(`[data-select="${expected.id}"]`);
+        await readyImage(target, card.locator('img'), { scroll: true });
+        assert.equal(new URL(await card.locator('img').evaluate(img => img.currentSrc)).pathname,
+          basePath + '/assets/maps/' + expected.id + '.svg');
+        await card.click();
+        assert.equal(await target.locator('#selected-heading h2').innerText(), routeLookup[expected.id].title);
+        assert.equal(await target.locator('#selected-heading .km').innerText(), expected.distance.toFixed(1));
+        assert.match(await target.locator('.parking-box .detail-label').innerText(),
+          expected.parking === 'free' ? /免费停车/ : /收费停车/);
+        for (const marker of ['parking', 'start']) {
+          assert.equal(await target.locator(`#map-container [data-poi="${marker}"]`).count(), 1);
+        }
+        assert.equal(await target.locator('#route-detail .photo-open').count(), 0);
+        assert.equal(await target.locator('#route-detail .photo-empty').count(), 1);
+        await target.locator('.full-route-options summary').click();
+        const linkFor = async kind => new URL(await target.locator('.full-route-' + kind).getAttribute('href'));
+        const link = await linkFor('open'), backup = await linkFor('fallback');
+        for (const uri of [link, backup]) {
+          assert.equal(uri.searchParams.get('region'), expected.name);
+          assert.equal(uri.searchParams.get('coord_type'), 'gcj02');
+          assert.equal(uri.searchParams.get('mode'), 'riding');
+          assert.equal(uri.searchParams.get('origin').split('|latlng:').at(-1),
+            uri.searchParams.get('destination').split('|latlng:').at(-1));
+        }
+        const viaCount = uri => JSON.parse(uri.searchParams.get('viaPoints')).viaPoints.length;
+        assert.equal(viaCount(link), expected.mainVia);
+        assert.equal(viaCount(backup), expected.backupVia);
+        assert.equal(await target.locator('.full-route-outbound').count(), Number(expected.returnRide));
+        if (expected.returnRide) {
+          const outbound = await linkFor('outbound'), inbound = await linkFor('inbound');
+          assert.equal(outbound.searchParams.get('destination').split('|latlng:').at(-1),
+            inbound.searchParams.get('origin').split('|latlng:').at(-1));
+          assert.equal(outbound.searchParams.get('region'), expected.name);
+        }
+        const downloadEvent = target.waitForEvent('download', { timeout: 15000 });
+        await target.locator('#download-map').click();
+        const downloaded = await downloadEvent;
+        assert.equal(await downloaded.failure(), null);
+        assert.equal(fs.readFileSync(await downloaded.path()).subarray(1, 4).toString(), 'PNG');
+        assert.ok(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        const view = target === mobile ? '390' : '1440';
+        const location = basePath ? 'subpath' : 'root';
+        await target.locator('#map-container').screenshot({
+          path: `${screenshotDir}/ride-${expected.id}-map-${view}-${location}.png`,
+        });
+        await target.selectOption('#parking-filter', 'all');
+        await target.selectOption('#region-filter', 'all');
       }
     }
     const phoneSheet=await browser.newPage({viewport:{width:390,height:844}});

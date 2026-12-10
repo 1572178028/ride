@@ -74,4 +74,7 @@ export default [
   "guangzhou-bio-island-road",
   "guangzhou-university-outer-road",
   "guangzhou-haiou-road",
+  "shantou-nanbin-road",
+  "chaozhou-hanjiang-east-road",
+  "jieyang-rongjiang-road",
 ];

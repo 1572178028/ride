@@ -1,0 +1,73 @@
+{
+  "verifiedAt": "2026-12-10T08:35:18.679600+00:00",
+  "baseline": "7a478d2b5bac12b34ae497d4adb5ea9027866069",
+  "frozenInputs": 420,
+  "legacyAssets": 254,
+  "changedLegacyAssets": [],
+  "legacyData": {
+    "routes": 75,
+    "maps": 60,
+    "paths": 80,
+    "REGIONAL_PLANS": 72,
+    "NAVIGATION_GEOMETRY": 1,
+    "CITY_LABELS": 7,
+    "REGION_LABELS": 57
+  },
+  "metadata": {
+    "updated": "2026-12-10",
+    "routeCount": 78,
+    "familyCount": 58,
+    "regionCount": 54,
+    "cityCount": 10,
+    "parkingCount": 59,
+    "freeParkingCount": 39,
+    "paidParkingCount": 13,
+    "unknownParkingCount": 7,
+    "shopCount": 99,
+    "restSuggestionCount": 122,
+    "researchCount": 7,
+    "photoFamilyCount": 30,
+    "photoRouteCount": 44,
+    "photoCount": 73
+  },
+  "unit": {
+    "tests": 105,
+    "pass": 105,
+    "fail": 0,
+    "exitCode": 0
+  },
+  "browser": {
+    "root": {
+      "routes": 78,
+      "desktop": 1440,
+      "mobile": 390,
+      "errors": [],
+      "exitCode": 0
+    },
+    "subpath": {
+      "basePath": "/ride",
+      "routes": 78,
+      "desktop": 1440,
+      "mobile": 390,
+      "errors": [],
+      "exitCode": 0
+    }
+  },
+  "frozenInputsChanged": [],
+  "screenshots": [
+    "ride-chaozhou-hanjiang-east-road-map-1440-root.png",
+    "ride-chaozhou-hanjiang-east-road-map-1440-subpath.png",
+    "ride-chaozhou-hanjiang-east-road-map-390-root.png",
+    "ride-chaozhou-hanjiang-east-road-map-390-subpath.png",
+    "ride-jieyang-rongjiang-road-map-1440-root.png",
+    "ride-jieyang-rongjiang-road-map-1440-subpath.png",
+    "ride-jieyang-rongjiang-road-map-390-root.png",
+    "ride-jieyang-rongjiang-road-map-390-subpath.png",
+    "ride-shantou-nanbin-road-map-1440-root.png",
+    "ride-shantou-nanbin-road-map-1440-subpath.png",
+    "ride-shantou-nanbin-road-map-390-root.png",
+    "ride-shantou-nanbin-road-map-390-subpath.png"
+  ],
+  "preview": "http://127.0.0.1:30642/",
+  "status": "local-reviewed-unreleased"
+}

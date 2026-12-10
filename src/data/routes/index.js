@@ -56,6 +56,9 @@ import nanjing_huanglongxian from "./nanjing-huanglongxian.js";
 import guangzhou_bio_island from "./guangzhou-bio-island.js";
 import guangzhou_university from "./guangzhou-university.js";
 import guangzhou_haiou from "./guangzhou-haiou.js";
+import shantou from "./shantou.js";
+import chaozhou from "./chaozhou.js";
+import jieyang from "./jieyang.js";
 const positions = new Map(order.map((id, index) => [id, index]));
 export const ROUTES = [
   ...jiaxing_xiangjiadang,
@@ -116,6 +119,9 @@ export const ROUTES = [
   ...guangzhou_bio_island,
   ...guangzhou_university,
   ...guangzhou_haiou,
+  ...shantou,
+  ...chaozhou,
+  ...jieyang,
 ].sort(
   (a, b) =>
     (positions.get(a.id) ?? Infinity) - (positions.get(b.id) ?? Infinity),
