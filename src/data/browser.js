@@ -1,6 +1,7 @@
 import { ROUTES } from "./routes/index.js";
 import EXPANSION_CANDIDATES from "./candidates/index.js";
 import MAP_PATHS from "./generated/paths.js";
+import PLAN_IDS from "./generated/plan-ids.js";
 import NAVIGATION_GEOMETRY from "./generated/navigation.js";
 import ROUTE_ALIASES from "./aliases.js";
 import labels from "./labels.js";
@@ -32,6 +33,7 @@ export function getCachedRegionMap(region) {
 }
 
 export function getCachedRoutePlan(routeId) {
+  if (!PLAN_IDS.has(routeId)) return null;
   return routePlanCache.has(routeId) ? routePlanCache.get(routeId) : undefined;
 }
 
@@ -64,6 +66,10 @@ export function loadRegionMap(region) {
 }
 
 export function loadRoutePlan(routeId) {
+  if (!PLAN_IDS.has(routeId)) {
+    routePlanCache.set(routeId, null);
+    return Promise.resolve(null);
+  }
   if (routePlanCache.has(routeId)) {
     return Promise.resolve(routePlanCache.get(routeId));
   }
@@ -78,6 +84,10 @@ export function loadRoutePlan(routeId) {
       }
       if (!response.ok) {
         throw new Error(`Failed to load plan chunk ${routeId}: ${response.status}`);
+      }
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("text/html")) {
+        return null;
       }
       return response.json();
     })
