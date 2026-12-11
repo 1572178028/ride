@@ -1,5 +1,9 @@
 # 版本记录
 
+### V3.6.42 首屏性能与资源按需加载优化 · 2026-12-11
+
+新增 `scripts/split-map-chunks.py`，将 `src/data/generated/maps.js` 与 `plans.js` 拆分为 63 个片区地图 JSON（`src/data/generated/maps/*.json`）与 75 个路线规划 JSON（`src/data/generated/plans/*.json`）。新增浏览器轻量入口 `src/data/browser.js` 与纯 SVG 渲染模块 `src/features/map/svg.js`，`src/app.js` 改为按当前选中路线异步 `fetch()` 加载并内存缓存，切换时先展示静态缩略图预览并带防竞态校验与失败重试；首屏 JS 与默认路线地图/规划数据总加载体积由 22.08 MB 降至 1.95 MB（-91.2%）。原地压缩 3 张不受归档哈希锁定的超大图（`xiasha-riverside-press-1.jpg`、`xiasha-riverside-press-4.jpg`、`xianghu-dingshan-paving-xhs-hq.png`，共节省 4.63 MB），保留文件名、比例与水印，并为卡片缩略图、研究预览图及实拍弹窗补齐 `decoding="async"`。`src/data/index.js`、`src/features/map/renderer.js`、路线目录、版本号及原标签保持不变；105 项 Node 数据测试通过并完成本地浏览器预览确认。
+
 ## V 3.6.42 · 2026-12-10
 
 基线 V3.3.39。新增汕头礐石南滨道路环线9.1公里、潮州韩江东岸至北溪路往返7.2公里、揭阳临江南路与进贤门大道环线9.1公里。独立主线与城市均新增3，省份增量0。目录共78种方案、58条主线、54个片区、10个城市、59处停车起点。
