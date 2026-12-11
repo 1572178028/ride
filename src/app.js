@@ -10,11 +10,7 @@ import {
   loadRoutePlan,
 } from "./data/browser.js";
 import { $, esc } from "./shared/dom.js";
-import {
-  FAVORITES_STORAGE_KEY,
-  loadFavorites,
-  saveFavorites,
-} from "./features/favorites/storage.js";
+import { loadFavorites, saveFavorites } from "./features/favorites/storage.js";
 import { matchesRoute, sortVariants } from "./domain/route-filters.js";
 import { browseGroupId } from "./domain/route-groups.js";
 import { routeCardHTML } from "./features/routes/card.js";
@@ -373,7 +369,7 @@ export function startApp() {
     }
   });
   window.addEventListener("storage", (e) => {
-    if (e.key && e.key !== FAVORITES_STORAGE_KEY) return;
+    if (e.key && e.key !== "ride-atlas-favorites") return;
     saved = loadFavorites(ROUTES, resolveRouteId, () => localStorage);
     updateFavoriteCount();
     renderList();
