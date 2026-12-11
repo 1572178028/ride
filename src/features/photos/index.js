@@ -55,7 +55,7 @@ function openPhoto(index, owner) {
       if (e.target === d) d.close();
     });
   }
-  d.innerHTML = `<button class="dialog-close photo-close" aria-label="关闭实拍预览">×</button><img src="${esc(p.src)}" alt="${esc(p.caption)}"><h3>${esc(p.caption)}</h3>${photoMatchHTML(p)}<p>${esc(p.date || "日期未注明")} · ${esc(p.author)} · ${esc(p.license)}</p>${p.relation ? `<p>${esc(p.relation)}</p>` : ""}<div>${external(p.source, "查看原始出处 ↗")}${p.licenseUrl ? external(p.licenseUrl, "图片许可 ↗") : ""}${p.captureDate ? `<span>截图日期：${esc(p.captureDate)}</span>` : ""}</div>`;
+  d.innerHTML = `<button class="dialog-close photo-close" aria-label="关闭实拍预览">×</button><img src="${esc(p.src)}" alt="${esc(p.caption)}" decoding="async"><h3>${esc(p.caption)}</h3>${photoMatchHTML(p)}<p>${esc(p.date || "日期未注明")} · ${esc(p.author)} · ${esc(p.license)}</p>${p.relation ? `<p>${esc(p.relation)}</p>` : ""}<div>${external(p.source, "查看原始出处 ↗")}${p.licenseUrl ? external(p.licenseUrl, "图片许可 ↗") : ""}${p.captureDate ? `<span>截图日期：${esc(p.captureDate)}</span>` : ""}</div>`;
   d.querySelector(".photo-close").onclick = () => d.close();
   d.showModal();
 }

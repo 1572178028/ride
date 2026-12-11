@@ -1,5 +1,14 @@
 import { readFilters, updateRegions } from "./features/filters/index.js";
-import { ROUTES, ROUTE_ALIASES, ROUTE_METADATA } from "./data/index.js";
+import {
+  ROUTES,
+  ROUTE_ALIASES,
+  ROUTE_METADATA,
+  MAP_PATHS,
+  getCachedRegionMap,
+  getCachedRoutePlan,
+  loadRegionMap,
+  loadRoutePlan,
+} from "./data/browser.js";
 import { $, esc } from "./shared/dom.js";
 import { loadFavorites, saveFavorites } from "./features/favorites/storage.js";
 import { matchesRoute, sortVariants } from "./domain/route-filters.js";
@@ -10,7 +19,7 @@ import { supplyHTML } from "./features/routes/supply.js";
 import { initPhotos, openPhoto } from "./features/photos/index.js";
 import { initResearch } from "./features/research/index.js";
 import { createMapController } from "./features/map/controller.js";
-import { makeMapSVG } from "./features/map/renderer.js";
+import { renderMapSVG } from "./features/map/svg.js";
 import { toast } from "./shared/feedback.js";
 export function startApp() {
   initPhotos();
@@ -18,6 +27,7 @@ export function startApp() {
   const saved = loadFavorites(ROUTES, resolveRouteId, () => localStorage);
   let supplyKind = "all",
     favoritesOnly = false,
+    mapRenderToken = 0,
     selected =
       ROUTES.find(
         (r) =>
@@ -139,16 +149,48 @@ export function startApp() {
     updateFavoriteCount();
     renderList();
   }
+  function renderMap(r) {
+    const options = {
+      supplyKind,
+      markerScale: innerWidth <= 760 ? 2.4 : 1,
+    };
+    const path = MAP_PATHS[r.id];
+    const cachedMap = getCachedRegionMap(r.region);
+    const cachedPlan = getCachedRoutePlan(r.id);
+    const token = ++mapRenderToken;
+    if (cachedMap !== undefined && cachedPlan !== undefined) {
+      $("#map-container").innerHTML = renderMapSVG(r, {
+        ...options,
+        path,
+        mapData: cachedMap,
+        plan: cachedPlan,
+      });
+      return;
+    }
+    $("#map-container").innerHTML = `<div class="map-loading" role="status" aria-live="polite"><img class="map-loading-preview" src="assets/maps/${esc(r.id)}.svg" alt="${esc(r.title)}路线地图预览" decoding="async"><span>正在加载交互地图…</span></div>`;
+    Promise.all([loadRegionMap(r.region), loadRoutePlan(r.id)])
+      .then(([mapData, plan]) => {
+        if (token !== mapRenderToken) return;
+        $("#map-container").innerHTML = renderMapSVG(r, {
+          ...options,
+          path,
+          mapData,
+          plan,
+        });
+      })
+      .catch(() => {
+        if (token !== mapRenderToken) return;
+        $("#map-container").innerHTML = `<div class="map-error" role="alert"><p>交互地图加载失败，请检查网络后重试。</p><button class="secondary" type="button" id="retry-map">重新加载地图</button></div>`;
+        $("#retry-map").onclick = () => renderMap(r);
+      });
+  }
   function renderDetail() {
     const r = selected,
       p = r.parking;
     mapController.reset();
     $("#selected-heading").innerHTML =
       `<div class="route-topline"><span>ROUTE ${ROUTES.find((v) => v.id === r.familyId).number} / ${esc(r.area)}</span><span class="tag">${r.shape}</span></div><h2>${esc(r.title)}</h2><p class="selected-subtitle">${esc(r.subtitle)}</p><div class="route-summary${p.feeType !== "free" ? " paid-summary" : ""}"><div><strong><span class="km">${r.distance.toFixed(1)}</span> <span>km</span></strong><small>总骑行里程 · 估算</small></div><div><strong>${r.duration}</strong><small>骑行时间 · 不含探店</small></div><div><strong>${r.level}</strong><small>线路强度</small></div><div><strong>${esc(p.feeBasis === "user-default-roadside" ? "默认免费" : p.feeType !== "free" ? p.priceSummary || p.price : "¥0")}</strong><small>${p.feeType !== "free" ? "停车资料 · 见费用条件" : "满足条件时的停车费"}</small></div></div>${variantPickerHTML(r)}`;
-    $("#map-container").innerHTML = makeMapSVG(r, {
-      supplyKind,
-      markerScale: innerWidth <= 760 ? 2.4 : 1,
-    });
+    renderMap(r);
     $("#poi-popup").hidden = true;
     $("#route-detail").innerHTML = routeDetailHTML(r, { supplyKind });
     $("#copy-stops").onclick = async () => {
@@ -181,10 +223,7 @@ export function startApp() {
   function renderSupply() {
     $("#supply-content").innerHTML = supplyHTML(selected, supplyKind);
     mapController.reset();
-    $("#map-container").innerHTML = makeMapSVG(selected, {
-      supplyKind,
-      markerScale: innerWidth <= 760 ? 2.4 : 1,
-    });
+    renderMap(selected);
     $("#poi-popup").hidden = true;
   }
   $("#route-detail").addEventListener("click", (e) => {

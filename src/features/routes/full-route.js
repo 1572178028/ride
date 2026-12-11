@@ -1,10 +1,10 @@
-import { MAP_DATA, NAVIGATION_GEOMETRY } from "../../data/index.js";
+import { MAP_PATHS, NAVIGATION_GEOMETRY } from "../../data/browser.js";
 import { buildRouteNavigation } from "../../domain/route-navigation.js";
 import { baiduCyclingRoute, navCity } from "../../shared/navigation.js";
 import { esc } from "../../shared/dom.js";
 
 export function fullRouteHTML(r) {
-  const { plans, fallback, note } = buildRouteNavigation(r, MAP_DATA.paths[r.id], NAVIGATION_GEOMETRY[r.id]);
+  const { plans, fallback, note } = buildRouteNavigation(r, MAP_PATHS[r.id], NAVIGATION_GEOMETRY[r.id]);
   const points = plans.full;
   if (!points.length) return "";
   const startName = points[0].name;

@@ -1,5 +1,5 @@
 import { $, esc } from "../../shared/dom.js";
-import { ROUTES, REGION_LABELS } from "../../data/index.js";
+import { ROUTES, REGION_LABELS } from "../../data/browser.js";
 import { browseRegion } from "../../domain/route-groups.js";
 
 export function readFilters(favoritesOnly) {

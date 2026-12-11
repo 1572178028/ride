@@ -7,7 +7,7 @@ const {navCity}=require('../src/shared/navigation.js');
 const routeLookup = Object.fromEntries(ROUTES.map(r => [r.id, r]));
 const basePath = process.env.RIDE_TEST_BASE_PATH || '';
 const screenshotDir = process.env.RIDE_TEST_SCREENSHOT_DIR || require('node:os').tmpdir();
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const server = http.createServer((req, res) => {
   const requested = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   if (!requested.startsWith(basePath + '/')) { res.writeHead(404).end(); return; }
@@ -30,7 +30,8 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('#total-plans').innerText(), '78');
     assert.equal(await page.locator('#total-parking').innerText(), '59');
     const ids = ROUTES.map(r => r.id);
-    const select = async (p, id) => { await p.evaluate(id => { location.hash = 'route=' + id; }, id); await p.waitForFunction(title => document.querySelector('#selected-heading h2').textContent === title, routeLookup[id].title); };
+    const waitMap = (p, id) => p.waitForSelector(id ? `#map-container svg[data-route="${id}"]` : '#map-container svg');
+    const select = async (p, id) => { await p.evaluate(id => { location.hash = 'route=' + id; }, id); await p.waitForFunction(title => document.querySelector('#selected-heading h2').textContent === title, routeLookup[id].title); await waitMap(p, id); };
     const readyImage = async (target, image, { scroll = false } = {}) => {
       if (scroll) await image.scrollIntoViewIfNeeded({ timeout: 15000 });
       else await image.evaluate(img => { img.loading = 'eager'; });
@@ -60,6 +61,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('.variant-picker button').count(),5);
     for (const id of ['xianghu-lakeside','xianghu-shanshan','xianghu-color','xianghu-hegong','xianghu-two-lakes']) {
       await page.locator(`[data-variant="${id}"]`).click();
+      await waitMap(page, id);
       assert.equal(await page.locator('.route-card').count(),1);
       assert.equal(await page.locator('#map-container svg').count(),1);
       assert.equal(await page.locator('#route-detail .photo-open').count(),id==='xianghu-hegong'?3:['xianghu-color','xianghu-two-lakes'].includes(id)?5:0);
@@ -93,6 +95,7 @@ const server = http.createServer((req, res) => {
     assert.ok((await page.locator('.variant-picker').innerText()).includes('停车起点可能不同'));
     for(const id of ['westlake-road','westlake-tea-road','meiling-south-road','westlake-hills-loop']){
       await page.locator(`[data-variant="${id}"]`).click();
+      await waitMap(page, id);
       assert.equal(await page.locator('.route-card').count(),1);
       assert.equal(await page.locator('#map-container svg').count(),1);
       assert.equal(await page.locator('#selected-heading h2').innerText(),routeLookup[id].title);
@@ -104,6 +107,7 @@ const server = http.createServer((req, res) => {
     await page.selectOption('#region-filter','all');await page.selectOption('#city-filter','all');
     await page.evaluate(() => {location.hash='route=westlake-20261018';});
     await page.waitForFunction(()=>location.hash==='#route=westlake-hills-loop');
+    await waitMap(page, 'westlake-hills-loop');
     assert.equal(await page.locator('#map-container svg').count(),1);
     assert.equal(await page.locator('img[src*="my-rides"]').count(),0);
     assert.equal(await page.locator('.parking-box .navigation-actions a').count(),4);
@@ -271,6 +275,7 @@ const server = http.createServer((req, res) => {
     }
     await page.selectOption('#city-filter','shaoxing');
     await page.selectOption('#region-filter','eastlake');
+    await waitMap(page, 'eastlake-outskirts');
     assert.equal(await page.locator('.route-card').count(),1);
     assert.equal(await page.locator('#selected-heading h2').innerText(),'东湖外围 · 湖山北路与敬宾路短线');
     assert.ok((await page.locator('#route-detail').innerText()).includes('不到东湖景区入口、不环湖'));
@@ -595,6 +600,7 @@ const server = http.createServer((req, res) => {
       const card = target.locator(`[data-select="${nanjingId}"]`);
       await readyImage(target, card.locator('img'), { scroll: true });
       await card.click();
+      await waitMap(target, nanjingId);
       assert.equal(await target.locator('#selected-heading h2').innerText(), routeLookup[nanjingId].title);
       assert.match(await target.locator('.parking-box').innerText(), /默认免费[\s\S]*40米/);
       const verifyRoadPhotos = async (id, count) => {
@@ -710,6 +716,7 @@ const server = http.createServer((req, res) => {
         // scrolled to the previous route's photo dialog.
         await readyImage(target, card.locator('img'), { scroll: true });
         await card.click();
+        await waitMap(target, id);
         assert.equal(await target.locator('#selected-heading h2').innerText(), route.title);
         assert.deepEqual(route.photos.map(photo => photo.id), guangzhouGalleryIds[id]);
         assert.equal(await target.locator('#route-detail .photo-empty').count(), route.photos.length ? 0 : 1);
@@ -794,6 +801,7 @@ const server = http.createServer((req, res) => {
         assert.equal(new URL(await card.locator('img').evaluate(img => img.currentSrc)).pathname,
           basePath + '/assets/maps/' + expected.id + '.svg');
         await card.click();
+        await waitMap(target, expected.id);
         assert.equal(await target.locator('#selected-heading h2').innerText(), routeLookup[expected.id].title);
         assert.equal(await target.locator('#selected-heading .km').innerText(), expected.distance.toFixed(1));
         assert.match(await target.locator('.parking-box .detail-label').innerText(),
