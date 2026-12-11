@@ -1,4 +1,5 @@
-const key = "ride-atlas-favorites";
+export const FAVORITES_STORAGE_KEY = "ride-atlas-favorites";
+const key = FAVORITES_STORAGE_KEY;
 export function loadFavorites(routes, resolveRouteId, storage) {
   try {
     const value = JSON.parse(storage().getItem(key) || "[]");

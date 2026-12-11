@@ -10,7 +10,11 @@ import {
   loadRoutePlan,
 } from "./data/browser.js";
 import { $, esc } from "./shared/dom.js";
-import { loadFavorites, saveFavorites } from "./features/favorites/storage.js";
+import {
+  FAVORITES_STORAGE_KEY,
+  loadFavorites,
+  saveFavorites,
+} from "./features/favorites/storage.js";
 import { matchesRoute, sortVariants } from "./domain/route-filters.js";
 import { browseGroupId } from "./domain/route-groups.js";
 import { routeCardHTML } from "./features/routes/card.js";
@@ -24,18 +28,48 @@ import { toast } from "./shared/feedback.js";
 export function startApp() {
   initPhotos();
   const resolveRouteId = (id) => (ROUTE_ALIASES || {})[id] || id;
-  const saved = loadFavorites(ROUTES, resolveRouteId, () => localStorage);
+  let saved = loadFavorites(ROUTES, resolveRouteId, () => localStorage);
+  const initialHashParams = new URLSearchParams(location.hash.slice(1));
   let supplyKind = "all",
-    favoritesOnly = false,
+    favoritesOnly = initialHashParams.get("fav") === "1",
     mapRenderToken = 0,
+    isComposing = false,
     selected =
       ROUTES.find(
-        (r) =>
-          r.id ===
-          resolveRouteId(
-            new URLSearchParams(location.hash.slice(1)).get("route"),
-          ),
+        (r) => r.id === resolveRouteId(initialHashParams.get("route")),
       ) || ROUTES[0];
+  function setSelectValue(selector, value, fallback = "all") {
+    const el = $(selector);
+    if (!el) return;
+    const valid = [...el.options].some((o) => o.value === value);
+    el.value = valid ? value : fallback;
+  }
+  function applyHashFilters(params) {
+    favoritesOnly = params.get("fav") === "1";
+    $("#search").value = params.get("q") || "";
+    setSelectValue("#city-filter", params.get("city") || "all");
+    updateRegions();
+    setSelectValue("#region-filter", params.get("region") || "all");
+    setSelectValue("#distance-filter", params.get("distance") || "all");
+    setSelectValue("#parking-filter", params.get("parking") || "all");
+    setSelectValue("#lane-filter", params.get("lane") || "all");
+  }
+  function buildHash(routeId) {
+    const params = new URLSearchParams();
+    params.set("route", routeId);
+    const f = readFilters(favoritesOnly);
+    if (f.search.trim()) params.set("q", f.search.trim());
+    if (f.city !== "all") params.set("city", f.city);
+    if (f.region !== "all") params.set("region", f.region);
+    if (f.distance !== "all") params.set("distance", f.distance);
+    if (f.parking !== "all") params.set("parking", f.parking);
+    if (f.lane !== "all") params.set("lane", f.lane);
+    if (f.favoritesOnly) params.set("fav", "1");
+    return "#" + params.toString();
+  }
+  function syncHash() {
+    if (selected) history.replaceState(null, "", buildHash(selected.id));
+  }
   const mapController = createMapController({
     getSelected: () => selected,
     getSupplyKind: () => supplyKind,
@@ -123,6 +157,7 @@ export function startApp() {
       );
       target?.focus({ preventScroll: true });
     }
+    syncHash();
   }
   function variantPickerHTML(r) {
     const variants = ROUTES.filter(
@@ -187,6 +222,13 @@ export function startApp() {
   function renderDetail() {
     const r = selected,
       p = r.parking;
+    if (
+      supplyKind !== "all" &&
+      !(r.supply || r.food).some((f) => f.kind === supplyKind)
+    ) {
+      supplyKind = "all";
+    }
+    document.title = `${r.title} · 骑遇`;
     mapController.reset();
     $("#selected-heading").innerHTML =
       `<div class="route-topline"><span>ROUTE ${ROUTES.find((v) => v.id === r.familyId).number} / ${esc(r.area)}</span><span class="tag">${r.shape}</span></div><h2>${esc(r.title)}</h2><p class="selected-subtitle">${esc(r.subtitle)}</p><div class="route-summary${p.feeType !== "free" ? " paid-summary" : ""}"><div><strong><span class="km">${r.distance.toFixed(1)}</span> <span>km</span></strong><small>总骑行里程 · 估算</small></div><div><strong>${r.duration}</strong><small>骑行时间 · 不含探店</small></div><div><strong>${r.level}</strong><small>线路强度</small></div><div><strong>${esc(p.feeBasis === "user-default-roadside" ? "默认免费" : p.feeType !== "free" ? p.priceSummary || p.price : "¥0")}</strong><small>${p.feeType !== "free" ? "停车资料 · 见费用条件" : "满足条件时的停车费"}</small></div></div>${variantPickerHTML(r)}`;
@@ -218,7 +260,7 @@ export function startApp() {
         toast(ok ? "途经点已复制。" : "复制失败，请从“一路怎么骑”手动复制。");
       }
     };
-    history.replaceState(null, "", "#route=" + r.id);
+    syncHash();
   }
   function renderSupply() {
     $("#supply-content").innerHTML = supplyHTML(selected, supplyKind);
@@ -268,15 +310,24 @@ export function startApp() {
     updateRegions();
     renderList();
   };
+  const searchInput = $("#search");
+  searchInput.addEventListener("compositionstart", () => {
+    isComposing = true;
+  });
+  searchInput.addEventListener("compositionend", () => {
+    isComposing = false;
+    renderList();
+  });
+  searchInput.addEventListener("input", (e) => {
+    if (e.isComposing || isComposing) return;
+    renderList();
+  });
   [
-    "#search",
     "#region-filter",
     "#distance-filter",
     "#parking-filter",
     "#lane-filter",
-  ].forEach((sel) =>
-    $(sel).addEventListener(sel === "#search" ? "input" : "change", renderList),
-  );
+  ].forEach((sel) => $(sel).addEventListener("change", renderList));
   $("#saved-filter").onclick = () => {
     favoritesOnly = !favoritesOnly;
     updateFavoriteCount();
@@ -305,15 +356,32 @@ export function startApp() {
     }
   });
   window.addEventListener("hashchange", () => {
-    const id = resolveRouteId(
-        new URLSearchParams(location.hash.slice(1)).get("route"),
-      ),
+    const params = new URLSearchParams(location.hash.slice(1));
+    const id = resolveRouteId(params.get("route")),
       r = ROUTES.find((r) => r.id === id);
     if (r) {
-      clearFilters();
+      const hasFilters = ["q", "city", "region", "distance", "parking", "lane", "fav"].some((k) => params.has(k));
+      if (hasFilters) {
+        applyHashFilters(params);
+        updateFavoriteCount();
+      } else {
+        clearFilters();
+      }
       selected = r;
       renderDetail();
       renderList();
+    }
+  });
+  window.addEventListener("storage", (e) => {
+    if (e.key && e.key !== FAVORITES_STORAGE_KEY) return;
+    saved = loadFavorites(ROUTES, resolveRouteId, () => localStorage);
+    updateFavoriteCount();
+    renderList();
+  });
+  matchMedia("(max-width: 760px)").addEventListener("change", () => {
+    if (selected && !$("#route-view").hidden) {
+      mapController.reset();
+      renderMap(selected);
     }
   });
   $("#coverage-region-count").textContent = ROUTE_METADATA.regionCount;
@@ -328,11 +396,16 @@ export function startApp() {
     ROUTES.map((r) => r.familyId),
   ).size;
   $("#total-plans").textContent = String(ROUTES.length).padStart(2, "0");
+  const updatedEl = $("#catalog-updated");
+  if (updatedEl && ROUTE_METADATA.updated) {
+    updatedEl.setAttribute("datetime", ROUTE_METADATA.updated);
+    updatedEl.textContent = ROUTE_METADATA.updated.replace(/-/g, ".");
+  }
   document
     .querySelectorAll(".plan-count")
     .forEach((el) => (el.textContent = ROUTES.length));
   initResearch();
-  updateRegions();
+  applyHashFilters(initialHashParams);
   updateFavoriteCount();
   renderDetail();
   renderList();

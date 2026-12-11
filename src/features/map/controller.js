@@ -124,16 +124,56 @@ export function createMapController({
     }
   });
   let dragging = null,
-    dragged = false;
+    dragged = false,
+    pinching = null;
+  const activePointers = new Map();
   const map = $("#map-container");
+  const distanceBetween = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  map.addEventListener(
+    "wheel",
+    (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      zoomMap(factor);
+    },
+    { passive: false },
+  );
+
   map.addEventListener("pointerdown", (e) => {
     if (e.target.closest("[data-poi]")) return;
-    dragging = { x: e.clientX, y: e.clientY, offset: [...offset] };
-    dragged = false;
-    map.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try {
+      map.setPointerCapture(e.pointerId);
+    } catch {}
+    if (activePointers.size === 2) {
+      const [p1, p2] = [...activePointers.values()];
+      pinching = {
+        distance: Math.max(1, distanceBetween(p1, p2)),
+        zoom,
+      };
+      dragging = null;
+      dragged = true;
+      return;
+    }
+    if (activePointers.size === 1) {
+      dragging = { x: e.clientX, y: e.clientY, offset: [...offset] };
+      dragged = false;
+      pinching = null;
+    }
   });
   map.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2 && pinching) {
+      const [p1, p2] = [...activePointers.values()];
+      const nextDist = distanceBetween(p1, p2);
+      zoom = Math.min(4, Math.max(1, pinching.zoom * (nextDist / pinching.distance)));
+      setViewport();
+      return;
+    }
+    if (!dragging || activePointers.size !== 1) return;
     const dx = e.clientX - dragging.x,
       dy = e.clientY - dragging.y;
     if (Math.abs(dx) + Math.abs(dy) > 5) dragged = true;
@@ -144,17 +184,28 @@ export function createMapController({
     ];
     setViewport();
   });
-  map.addEventListener("pointerup", () => {
-    dragging = null;
-    setTimeout(() => (dragged = false), 0);
-  });
-  map.addEventListener("pointercancel", () => (dragging = null));
+  const endPointer = (e) => {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) pinching = null;
+    if (activePointers.size === 1) {
+      const [rem] = [...activePointers.values()];
+      dragging = { x: rem.x, y: rem.y, offset: [...offset] };
+    } else if (activePointers.size === 0) {
+      dragging = null;
+      setTimeout(() => (dragged = false), 0);
+    }
+  };
+  map.addEventListener("pointerup", endPointer);
+  map.addEventListener("pointercancel", endPointer);
 
   return {
     openPoi,
     reset() {
       zoom = 1;
       offset = [0, 0];
+      pinching = null;
+      dragging = null;
+      activePointers.clear();
     },
   };
 }

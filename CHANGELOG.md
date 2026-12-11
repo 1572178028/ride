@@ -1,5 +1,13 @@
 # 版本记录
 
+### V3.6.42 前端状态同步与交互优化 · 2026-12-11
+
+1. **静态兜底与更新时间动态同步**：修正 `index.html` 中过期的静态兜底数量（`58 条主线 · 78 种里程方案`、`7 个方向`）与目录更新时间，并在 `src/app.js` 中按 `ROUTE_METADATA.updated` 动态同步 `<time id="catalog-updated">`。
+2. **切线状态复位与标题同步**：切换路线时，若当前选中的补给分类在新路线中无对应项则自动重置为“全部”；同步更新 `document.title` 为 `${r.title} · 骑遇`。
+3. **搜索框中文输入法保护**：在 `#search` 中增加 `compositionstart` / `compositionend` 与 `e.isComposing` 判断，避免拼音组合过程中频繁触发筛选重绘。
+4. **筛选状态 URL 持久化与跨标签收藏同步**：非默认筛选参数（`q`、`city`、`region`、`distance`、`parking`、`lane`、`fav`）自动同步至 `location.hash` 并支持刷新/分享恢复（无筛选时仍保持纯净的 `#route=<id>`）；监听 `storage` 事件实现多标签页收藏状态同步。
+5. **地图交互增强**：`src/features/map/controller.js` 新增桌面端 `Ctrl/Cmd + 滚轮` 缩放与移动端双指捏合缩放（Pinch-to-Zoom），并监听 `760px` 响应式断点变化自动重绘标注比例。
+
 ### V3.6.42 首屏性能与资源按需加载优化 · 2026-12-11
 
 新增 `scripts/split-map-chunks.py`，将 `src/data/generated/maps.js` 与 `plans.js` 拆分为 63 个片区地图 JSON（`src/data/generated/maps/*.json`）与 75 个路线规划 JSON（`src/data/generated/plans/*.json`）。新增浏览器轻量入口 `src/data/browser.js` 与纯 SVG 渲染模块 `src/features/map/svg.js`，`src/app.js` 改为按当前选中路线异步 `fetch()` 加载并内存缓存，切换时先展示静态缩略图预览并带防竞态校验与失败重试；首屏 JS 与默认路线地图/规划数据总加载体积由 22.08 MB 降至 1.95 MB（-91.2%）。原地压缩 3 张不受归档哈希锁定的超大图（`xiasha-riverside-press-1.jpg`、`xiasha-riverside-press-4.jpg`、`xianghu-dingshan-paving-xhs-hq.png`，共节省 4.63 MB），保留文件名、比例与水印，并为卡片缩略图、研究预览图及实拍弹窗补齐 `decoding="async"`。`src/data/index.js`、`src/features/map/renderer.js`、路线目录、版本号及原标签保持不变；105 项 Node 数据测试通过并完成本地浏览器预览确认。
