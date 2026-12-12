@@ -5,10 +5,14 @@ const root = path.resolve(__dirname, '..');
 const { ROUTES } = require('../src/data/index.js');
 const {navCity}=require('../src/shared/navigation.js');
 const routeLookup = Object.fromEntries(ROUTES.map(r => [r.id, r]));
-const basePath = process.env.RIDE_TEST_BASE_PATH || '';
+const testOrigin = process.env.RIDE_TEST_ORIGIN ? new URL(process.env.RIDE_TEST_ORIGIN) : null;
+if (testOrigin && (!['http:', 'https:'].includes(testOrigin.protocol) || testOrigin.href !== testOrigin.origin + '/')) {
+  throw new Error('RIDE_TEST_ORIGIN 须为 HTTP 或 HTTPS 站点源，子路径请用 RIDE_TEST_BASE_PATH 指定');
+}
+const basePath = (process.env.RIDE_TEST_BASE_PATH || '').replace(/\/+$/, '');
 const screenshotDir = process.env.RIDE_TEST_SCREENSHOT_DIR || require('node:os').tmpdir();
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
-const server = http.createServer((req, res) => {
+const server = testOrigin ? null : http.createServer((req, res) => {
   const requested = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   if (!requested.startsWith(basePath + '/')) { res.writeHead(404).end(); return; }
   const file = path.resolve(root, '.' + requested.slice(basePath.length).replace(/\/$/, '/index.html'));
@@ -16,12 +20,13 @@ const server = http.createServer((req, res) => {
   fs.readFile(file, (err, data) => { if (err) { res.writeHead(404).end(); return; } res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' }); res.end(data); });
 });
 (async () => {
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  if (server) await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   let browser;
   try {
     const chrome = process.env.CHROME_EXECUTABLE_PATH || (process.platform === 'darwin' && fs.existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome') ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined);
     browser = await chromium.launch({ headless: true, ...(chrome ? { executablePath: chrome } : {}) });
-    const url = `http://127.0.0.1:${server.address().port}${basePath}/`, errors = [];
+    const origin = testOrigin?.origin ?? `http://127.0.0.1:${server.address().port}`;
+    const url = `${origin}${basePath}/`, errors = [];
     const watch = p => { p.on('pageerror', e => errors.push(e.message)); p.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); }); };
     const page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, reducedMotion: 'reduce', acceptDownloads: true });
     watch(page); await page.goto(url); await page.waitForSelector('.route-card');
@@ -55,6 +60,60 @@ const server = http.createServer((req, res) => {
       const dimensions = [];
       for (let i = 0, count = await images.count(); i < count; i++) dimensions.push(await readyImage(target, images.nth(i)));
       return dimensions;
+    };
+    const checkEastlakePhotos = async (target, viewport) => {
+      const gallery = target.locator('#route-detail > .route-photos');
+      const buttons = gallery.locator('.photo-open[data-photo-owner="eastlake-outskirts"]');
+      const frames = [
+        { name: 'junction', caption: '路口信号灯与斑马线（约01:07）', score: '60%', limit: '具体路口待核' },
+        { name: 'bridge', caption: '桥段机动车与自行车指示牌（约01:21）', score: '70%', limit: '桥名待核' },
+        { name: 'north', caption: '临时隔栏导行（约02:06）', score: '65%', limit: '与方案折返点的关系待核' },
+      ];
+      assert.equal(await gallery.locator('figure').count(), 3);
+      assert.equal(await buttons.count(), 3);
+      assert.equal(await gallery.locator('.photo-heading span').innerText(), '3 张 · 点击放大');
+      assert.equal(await target.locator('#route-detail .route-extension-research .photo-open').count(), 2);
+      assert.doesNotMatch(await target.locator('#route-detail').innerText(), /四平台查图未取得|实拍待补/);
+      for (const [index, frame] of frames.entries()) {
+        const button = buttons.nth(index);
+        const figure = button.locator('..');
+        const checkFrame = async container => {
+          const image = container.locator('img');
+          assert.deepEqual(await readyImage(target, image, { scroll: true }), [414, 775]);
+          assert.ok(await image.isVisible());
+          assert.equal(await image.evaluate(element => element.currentSrc), new URL('assets/photos/eastlake-' + frame.name + '.jpg', url).href);
+          assert.equal(await container.locator('.photo-match').innerText(), frame.score);
+          const visible = await container.innerText();
+          assert.ok(visible.includes('敬宾路参考 · ' + frame.caption));
+          assert.ok(visible.includes(frame.limit));
+          assert.match(visible, /同一视频.*水印非 GPS 定位.*当前路况/);
+          assert.match(visible, /抖音发布于 2025-10-13 16:33.*红玫瑰/);
+          assert.match(visible, /原作者版权，未声明开放许可/);
+          assert.match(visible, /用户授权本站非商用公开展示，不代表已获原作者转载许可/);
+          assert.ok(visible.includes('2026-12-12'));
+          const original = container.getByRole('link', { name: /原始出处/ });
+          assert.ok(await original.isVisible());
+          assert.equal(await original.getAttribute('href'), 'https://www.douyin.com/video/7560621740272291130');
+          assert.equal(await container.locator('a').count(), 1);
+        };
+        await checkFrame(figure);
+        assert.equal(await figure.locator('.photo-kind').innerText(), '道路参考 · 精确路段待核');
+        const prefix = path.join(screenshotDir, 'ride-eastlake-outskirts-' + frame.name);
+        await figure.screenshot({ path: prefix + '-thumbnail-' + viewport + '.png' });
+        await button.click();
+        const dialog = target.locator('#photo-dialog[open]');
+        await checkFrame(dialog);
+        assert.ok(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth));
+        await target.screenshot({ path: prefix + '-dialog-' + viewport + '.png' });
+        if (await dialog.evaluate(element => element.scrollHeight > element.clientHeight)) {
+          await dialog.getByRole('link', { name: /原始出处/ }).scrollIntoViewIfNeeded();
+          await target.screenshot({ path: prefix + '-attribution-' + viewport + '.png' });
+        }
+        await dialog.locator('.photo-close').click();
+        assert.equal(await dialog.count(), 0);
+      }
+      assert.ok(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await gallery.screenshot({ path: path.join(screenshotDir, 'ride-eastlake-outskirts-photos-' + viewport + '.png') });
     };
     await page.selectOption('#region-filter','xianghu');
     assert.equal(await page.locator('.route-card').count(),1);
@@ -286,6 +345,7 @@ const server = http.createServer((req, res) => {
     assert.ok(eastNav.every(u=>!u.includes('undefined')&&!u.includes('NaN')));
     await page.locator('#map-container').scrollIntoViewIfNeeded();
     await page.screenshot({path:screenshotDir + '/ride-eastlake-map-desktop.png'});
+    await checkEastlakePhotos(page, 'desktop');
     await page.selectOption('#region-filter','all');await page.selectOption('#city-filter','all');
     await select(page,'shuanglong-road');
     assert.ok((await page.locator('.parking-box').innerText()).includes('路侧停车位默认免费'));
@@ -343,6 +403,7 @@ const server = http.createServer((req, res) => {
     await select(mobile,'eastlake-outskirts');
     await mobile.locator('#map-container').scrollIntoViewIfNeeded();
     await mobile.screenshot({path:screenshotDir + '/ride-eastlake-map-mobile.png'});
+    await checkEastlakePhotos(mobile, 'mobile');
     assert.ok((await mobile.locator('#route-detail').innerText()).includes('不环湖'));
     assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await mobile.locator('.route-extension-research>summary').click();
@@ -857,5 +918,5 @@ const server = http.createServer((req, res) => {
     await phoneSheet.screenshot({path:screenshotDir + '/ride-jiaxing-phone-sheet-mobile.png'});
     await phoneSheet.close();
     assert.deepEqual(errors, []); console.log(JSON.stringify({ routes: ids.length, desktop: 1440, mobile: 390, errors }));
-  } finally { if (browser) await browser.close(); server.close(); }
+  } finally { if (browser) await browser.close(); server?.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

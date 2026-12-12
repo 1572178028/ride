@@ -316,7 +316,7 @@ test('new city lakes preserve actual shoreline and island polygons', () => {
 
 test('local and external licensed photos are attributed and attached to their actual subject', () => {
   const licenses = JSON.parse(fs.readFileSync(path.join(root, 'research/photo-licenses.json')));
-  assert.equal(licenses.length, 96);
+  assert.equal(licenses.length, 99);
   for (const r of [...app.ROUTES, ...app.EXPANSION_CANDIDATES, ...app.ROUTES.flatMap(r=>r.researchExtensions||[])]) for (const photo of r.photos || []) {
     const record = licenses.find(p => p.src === photo.src);
     assert.ok(record && record.author === photo.author && record.license === photo.license);
@@ -341,7 +341,7 @@ test('local and external licensed photos are attributed and attached to their ac
     else if(record.candidateIds){assert.ok(record.candidateIds.includes(r.id),r.id+': photo assigned to an unreviewed research candidate');assert.equal(record.group,r.region);}
     else assert.equal(photo.group, expected);
   }
-  assert.equal(app.ROUTE_METADATA.photoCount, 73, 'reviewed photographs are counted once across variants');
+  assert.equal(app.ROUTE_METADATA.photoCount, 76, 'reviewed photographs are counted once across variants');
 });
 
 test('all published plans have SVG and PNG exports', () => {
@@ -462,8 +462,8 @@ test('Map markers show only short identifiers, with accessible full names for in
  }
 });
 test('Photo coverage and gaps stay explicit and every added assignment targets a real route', () => {
- assert.equal(app.ROUTE_METADATA.photoFamilyCount,30);
- assert.equal(app.ROUTE_METADATA.photoRouteCount,44);
+ assert.equal(app.ROUTE_METADATA.photoFamilyCount,31);
+ assert.equal(app.ROUTE_METADATA.photoRouteCount,45);
  const licenses=JSON.parse(fs.readFileSync(path.join(root,'research/photo-licenses.json')));
  for(const p of licenses.filter(p=>p.checked==='2026-10-19')){
   assert.ok(p.relation&&p.verification&&p.kind);
@@ -611,8 +611,73 @@ test('East Lake outskirts has a complete roadside-parking ride without implying 
  assert.ok(p.segments.every(e=>['primary','tertiary'].includes(e.kind)));
  const points=app.MAP_DATA.paths[r.id];assert.deepEqual(Array.from(points[0]),Array.from(points.at(-1)));
  assert.ok(points.every(q=>q[1]>29.996 && q[1]<=30.0036195));
- assert.equal(r.food.length,1);assert.equal(r.food[0].poiid,'B023F0QVIQ');assert.equal(r.photos.length,0);assert.equal(r.photoMissing,3);
+ assert.equal(r.food.length,1);assert.equal(r.food[0].poiid,'B023F0QVIQ');assert.equal(r.photos.length,3);assert.equal(r.photoMissing,0);
  const gate=app.ROUTES.find(r=>r.id==='eastlake-outskirts').researchExtensions.find(c=>c.id==='shaoxing-eastlake-research');assert.match(gate.title,/入口接驳延伸/);
  assert.match(gate.missing,/独立辅路/);assert.ok(!gate.parking);assert.equal(app.ROUTE_METADATA.researchCount,7);assert.ok(!app.EXPANSION_CANDIDATES.some(c=>c.id===gate.id));assert.equal(gate.photos.length,2);
  const evidence=JSON.parse(fs.readFileSync(path.join(root,'research/eastlake-north-parking-amap-20261021.json')));assert.equal(evidence.metres,744);assert.equal(evidence.reverse.metres,775);
+});
+
+test('East Lake keeps three user-authorized video references separate from the entrance research', () => {
+  const { createHash } = require('node:crypto');
+  const route = app.ROUTES.find(item => item.id === 'eastlake-outskirts');
+  const source = 'https://www.douyin.com/video/7560621740272291130';
+  const frames = [
+    { id: 'eastlake-junction', time: '01:07', visual: 10, subject: /信号灯.*斑马线/, limit: /具体路口待核/,
+      sha256: '4301c8166f24fc0fa6669f904701d7bac386ea10b15e4dc1a060fdf0f7857882' },
+    { id: 'eastlake-bridge', time: '01:21', visual: 20, subject: /桥段.*机动车.*自行车指示/, limit: /桥名待核/,
+      sha256: '083f27d28991259ffc544da608a30e0ed1b1c838be533889e184e0efc70ffd7a' },
+    { id: 'eastlake-north', time: '02:06', visual: 15, subject: /临时隔栏导行/, limit: /与方案折返点的关系待核/,
+      sha256: 'dd284873b2f0811c7b1e2111a5fc57fe5289ede431b76c34ee4029fb274428b6' },
+  ];
+  const registry = JSON.parse(fs.readFileSync(path.join(root, 'research/photo-licenses.json'), 'utf8'));
+  const owners = [...app.ROUTES, ...app.EXPANSION_CANDIDATES, ...app.ROUTES.flatMap(item => item.researchExtensions || [])];
+  const entrance = route.researchExtensions.find(item => item.id === 'shaoxing-eastlake-research');
+  assert.deepEqual(entrance.photos.map(photo => photo.id), ['shaoxing-4', 'shaoxing-5']);
+  assert.equal(route.number, '38');
+  assert.equal(route.photoTarget, 3);
+  assert.equal(route.photoGap, '');
+  assert.doesNotMatch(route.notes.join(''), /四平台查图未取得|道路实拍待补/);
+  assert.deepEqual(route.photos.map(photo => photo.id), frames.map(frame => frame.id));
+  assert.deepEqual(registry.filter(photo => photo.source === source), route.photos);
+  assert.ok(!owners.some(owner => owner.photos?.some(photo => photo.src.endsWith('/source.jpg'))));
+  for (const [index, frame] of frames.entries()) {
+    const photo = route.photos[index];
+    assert.equal(photo.src, `assets/photos/${frame.id}.jpg`);
+    assert.deepEqual(photo.routeIds, [route.id]);
+    assert.equal(photo.candidateIds, undefined);
+    assert.deepEqual(owners.filter(owner => owner.photos?.some(item => item.src === photo.src || item.id === photo.id))
+      .map(owner => owner.id), [route.id]);
+    assert.equal(photo.source, source);
+    assert.equal(photo.author, '红玫瑰');
+    assert.equal(photo.platform, 'douyin');
+    assert.equal(photo.sourceType, 'social-video-frame');
+    assert.equal(photo.frameTime, frame.time);
+    assert.match(photo.date, /2025-10-13 16:33.*拍摄日期未独立核实/);
+    assert.equal(photo.captureDate, '2026-12-12');
+    assert.equal(photo.checked, '2026-12-12');
+    assert.equal(photo.assessmentDate, '2026-12-12');
+    assert.equal(photo.referenceOnly, true);
+    assert.equal(photo.publicationStatus, 'user-authorized-public-noncommercial-reference');
+    assert.equal(photo.usageScope, '用户授权在既有网站非商用公开展示');
+    assert.equal(photo.license, '原作者版权，未声明开放许可');
+    assert.match(photo.relation, /用户授权本站非商用公开展示，不代表已获原作者转载许可/);
+    assert.equal(photo.licenseUrl, undefined);
+    assert.match(photo.modification, /iPhone 镜像.*抖音清屏截帧.*保留原水印/);
+    assert.match(photo.caption, frame.subject);
+    assert.ok(photo.caption.includes('约' + frame.time));
+    assert.match(photo.relation, frame.limit);
+    assert.match(photo.relation, /敬宾路.*水印.*非 GPS.*当前路况/);
+    const { source: origin, location, track, visual, reason } = photo.matchAssessment;
+    assert.deepEqual([origin, location, track, visual], [20, 30, 0, frame.visual]);
+    assert.match(reason, /无逐帧坐标.*无轨迹/);
+    const bytes = fs.readFileSync(path.join(root, photo.src));
+    assert.deepEqual([bytes.at(0), bytes.at(1), bytes.at(-2), bytes.at(-1)], [0xff, 0xd8, 0xff, 0xd9]);
+    assert.equal(bytes.length, photo.byteLength);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), frame.sha256);
+    assert.equal(photo.sha256, frame.sha256);
+    const baselineFrame = bytes.indexOf(Buffer.from([0xff, 0xc0, 0x00, 0x11, 0x08]));
+    assert.ok(baselineFrame > 0);
+    assert.deepEqual([bytes.readUInt16BE(baselineFrame + 7), bytes.readUInt16BE(baselineFrame + 5)], [414, 775]);
+    assert.deepEqual([photo.pixelWidth, photo.pixelHeight], [414, 775]);
+  }
 });
