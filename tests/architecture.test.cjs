@@ -3,6 +3,18 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
+// Both historical baselines predate the six research-only directions.
+function earlierResearch(data) {
+  const additions = new Set([
+    "wuhan-donghu-research", "dali-erhai-research", "xiamen-huandao-research",
+    "guilin-yangshuo-research", "chengdu-greenway-research", "suzhou-dongshan-research",
+  ]);
+  const keep = item => !additions.has(item.id);
+  return {
+    EXPANSION_CANDIDATES: data.EXPANSION_CANDIDATES.filter(keep),
+    RESEARCH_MAPS: data.RESEARCH_MAPS.filter(keep),
+  };
+}
 
 test("catalogue has one importable entry without browser globals", () => {
   const data = require("../src/data/index.js");
@@ -45,12 +57,14 @@ test("migration retains catalogue order, geometry, sources and evidence", () => 
   const beforeChaoshan = require("./fixtures/catalog-before-chaoshan-sha256.json");
   const priorKeys = object => Object.fromEntries(Object.entries(object).filter(([key]) => !/^(shantou|chaozhou|jieyang)(-|$)/.test(key)));
   const priorRoutes = data.ROUTES.filter(route => !["shantou", "chaozhou", "jieyang"].includes(route.cityGroup));
+  const research = earlierResearch(data);
   const priorData = {
     ...data,
+    ...research,
     ROUTES: priorRoutes,
     MAP_DATA: { ...data.MAP_DATA, maps: priorKeys(data.MAP_DATA.maps), paths: priorKeys(data.MAP_DATA.paths) },
     REGIONAL_PLANS: priorKeys(data.REGIONAL_PLANS),
-    ROUTE_METADATA: summarizeCatalog(priorRoutes, data.EXPANSION_CANDIDATES, "2026-12-09"),
+    ROUTE_METADATA: summarizeCatalog(priorRoutes, research.EXPANSION_CANDIDATES, "2026-12-09"),
     CITY_LABELS: priorKeys(data.CITY_LABELS),
     REGION_LABELS: priorKeys(data.REGION_LABELS),
   };
@@ -72,11 +86,12 @@ test("Guangzhou addition retains every pre-existing catalogue fingerprint", () =
   const expected = require("./fixtures/catalog-before-guangzhou-sha256.json");
   const withoutGuangzhou = object => Object.fromEntries(Object.entries(object).filter(([key]) => !key.startsWith("guangzhou") && !/^(shantou|chaozhou|jieyang)(-|$)/.test(key)));
   const routes = data.ROUTES.filter(route => !["guangzhou", "shantou", "chaozhou", "jieyang"].includes(route.cityGroup));
+  const research = earlierResearch(data);
   const prior = {
-    ...data, ROUTES: routes,
+    ...data, ...research, ROUTES: routes,
     MAP_DATA: { ...data.MAP_DATA, maps: withoutGuangzhou(data.MAP_DATA.maps), paths: withoutGuangzhou(data.MAP_DATA.paths) },
     REGIONAL_PLANS: withoutGuangzhou(data.REGIONAL_PLANS),
-    ROUTE_METADATA: summarizeCatalog(routes, data.EXPANSION_CANDIDATES, "2026-11-20"),
+    ROUTE_METADATA: summarizeCatalog(routes, research.EXPANSION_CANDIDATES, "2026-11-20"),
     CITY_LABELS: withoutGuangzhou(data.CITY_LABELS), REGION_LABELS: withoutGuangzhou(data.REGION_LABELS),
   };
   const canonical = value => typeof value === "string" ? value.replace(/^assets\/(maps|photos)\//, "$1/") :

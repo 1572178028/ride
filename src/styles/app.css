@@ -1472,10 +1472,15 @@ a {
   gap: 20px;
 }
 .expansion-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 24px;
+}
+.expansion-grid > .expansion-card:only-child {
+  grid-column: 1 / -1;
 }
 .research-status {
   display: inline-block;
@@ -2661,6 +2666,16 @@ dialog .small {
 }
 .expansion-card .photo-grid {
   grid-template-columns: 1fr;
+}
+#expansion-cards .photo-heading {
+  flex-wrap: wrap;
+}
+#expansion-cards .photo-grid,
+#expansion-cards .photo-grid figure:only-child {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: 16px;
 }
 @media (max-width: 760px) {
   .night-box {

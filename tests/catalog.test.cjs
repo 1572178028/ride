@@ -55,7 +55,7 @@ test('distance variants belong to fifty-eight route families across fifty-four b
   }
 });
 test('research directions cannot claim free parking or inflate the ride catalog', () => {
-  assert.equal(app.EXPANSION_CANDIDATES.length, 7);
+  assert.equal(app.EXPANSION_CANDIDATES.length, 13);
   assert.ok(app.ROUTES.some(route => route.region === 'westlake'));
   assert.ok(app.RESEARCH_MAPS.some(route => route.region === 'jiapu'));
   assert.ok(app.ROUTES.some(route => route.region === 'qiandao'));
@@ -316,7 +316,9 @@ test('new city lakes preserve actual shoreline and island polygons', () => {
 
 test('local and external licensed photos are attributed and attached to their actual subject', () => {
   const licenses = JSON.parse(fs.readFileSync(path.join(root, 'research/photo-licenses.json')));
-  assert.equal(licenses.length, 99);
+  assert.equal(licenses.length, 99 + 7);
+  assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(licenses.slice(0, 99))).digest('hex'),
+    '17c063af5b9642bb4a13e3e2ea94bf0542cb7d0632417e49dabb054e96b6781d', 'retain the original 99 records in order');
   for (const r of [...app.ROUTES, ...app.EXPANSION_CANDIDATES, ...app.ROUTES.flatMap(r=>r.researchExtensions||[])]) for (const photo of r.photos || []) {
     const record = licenses.find(p => p.src === photo.src);
     assert.ok(record && record.author === photo.author && record.license === photo.license);
@@ -332,13 +334,20 @@ test('local and external licensed photos are attributed and attached to their ac
       assert.ok(photo.sourceImageIndex>0);assert.ok(photo.downloadDate);assert.ok(photo.pixelWidth>0&&photo.pixelHeight>0);assert.match(photo.license,/未注明开放许可/);
     }else if(['social-screenshot','social-image','press-photo','video-frame'].includes(photo.sourceType)){
       assert.ok(['www.xiaohongshu.com','pic.hangzhou.com.cn','hznews.hangzhou.com.cn','www.bilibili.com','www.sohu.com','jhwcw.zjol.com.cn'].includes(host));assert.ok(photo.captureDate);assert.match(photo.license,/未声明开放许可/);assert.ok(!photo.licenseUrl);
+    }else if(photo.sourceType==='article-image'){
+      assert.ok(app.EXPANSION_CANDIDATES.includes(r));
+      assert.equal(photo.storage, 'local');
+      assert.equal(photo.publicationStatus, 'local-research-only');
+      assert.match(photo.license, /原作者版权.*未确认开放转载许可/);
+      assert.match(photo.usageScope, /仅供本地研究预览.*未获公开发布授权/);
+      assert.ok(!photo.licenseUrl);
     }else{assert.ok(photo.source.startsWith('https://commons.wikimedia.org/wiki/File:'));assert.ok(photo.licenseUrl);}
     assert.ok(photo.date && photo.modification && photo.caption);
     if (photo.storage === 'external') assert.ok(['upload.wikimedia.org','thumb.wikimedia.org'].includes(new URL(photo.src).hostname));
     else assert.ok(fs.existsSync(path.join(root, photo.src)));
     const expected = r.region === 'westlake' ? 'beishan-road' : r.region === 'nanhu' ? 'nanhu' : r.region === 'xianghu' ? 'xianghu' : r.id === 'shaoxing-eastlake-research' ? 'shaoxing' : 'jinhua';
     if(record.routeIds)assert.ok(record.routeIds.includes(r.id),r.id+': photo assigned to an unreviewed route');
-    else if(record.candidateIds){assert.ok(record.candidateIds.includes(r.id),r.id+': photo assigned to an unreviewed research candidate');assert.equal(record.group,r.region);}
+    else if(record.candidateIds){assert.ok(record.candidateIds.includes(r.id),r.id+': photo assigned to an unreviewed research candidate');assert.equal(record.group,record.sourceType==='article-image' ? r.researchCity : r.region);}
     else assert.equal(photo.group, expected);
   }
   assert.equal(app.ROUTE_METADATA.photoCount, 76, 'reviewed photographs are counted once across variants');
@@ -360,8 +369,17 @@ test('published route galleries contain road images only and social screenshots 
 });
 
 test('follow-up audit excludes closed parking and retains new map evidence without publishing research rides', () => {
+  const reviewDates = {
+    '2026-10-16': ['shaoxing-didang-research','shaoxing-jianhu-research','hangzhou-canal-night-research',
+      'hangzhou-baima-night-research','hangzhou-qingshan-night-research'],
+    '2026-10-23': ['anding-linfeng-research'],
+    '2026-10-27': ['jiaxing-pinghu-rural-research'],
+    '2026-12-16': ['wuhan-donghu-research','dali-erhai-research','xiamen-huandao-research',
+      'guilin-yangshuo-research','chengdu-greenway-research','suzhou-dongshan-research'],
+  };
+  assert.deepEqual(app.EXPANSION_CANDIDATES.map(c => c.id), Object.values(reviewDates).flat());
   for (const c of app.EXPANSION_CANDIDATES) {
-    assert.equal(c.reviewedAt, (c.researchCity==='huzhou'||c.id==='jiaxing-pinghu-rural-research')?'2026-10-27':c.id==='anding-linfeng-research'?'2026-10-23':['jinhua-shuanglong-research','shaoxing-eastlake-research'].includes(c.id)?'2026-10-21':c.id==='puyang-greenway-research'?'2026-10-20':'2026-10-16');
+    assert.ok(reviewDates[c.reviewedAt]?.includes(c.id), c.id);
     assert.ok(c.reviewOutcome && c.missing && c.parkingNote && c.roadNote);
     assert.ok(!app.ROUTES.some(r => r.id === c.id));
   }
@@ -613,7 +631,7 @@ test('East Lake outskirts has a complete roadside-parking ride without implying 
  assert.ok(points.every(q=>q[1]>29.996 && q[1]<=30.0036195));
  assert.equal(r.food.length,1);assert.equal(r.food[0].poiid,'B023F0QVIQ');assert.equal(r.photos.length,3);assert.equal(r.photoMissing,0);
  const gate=app.ROUTES.find(r=>r.id==='eastlake-outskirts').researchExtensions.find(c=>c.id==='shaoxing-eastlake-research');assert.match(gate.title,/入口接驳延伸/);
- assert.match(gate.missing,/独立辅路/);assert.ok(!gate.parking);assert.equal(app.ROUTE_METADATA.researchCount,7);assert.ok(!app.EXPANSION_CANDIDATES.some(c=>c.id===gate.id));assert.equal(gate.photos.length,2);
+ assert.match(gate.missing,/独立辅路/);assert.ok(!gate.parking);assert.equal(app.ROUTE_METADATA.researchCount,13);assert.ok(!app.EXPANSION_CANDIDATES.some(c=>c.id===gate.id));assert.equal(gate.photos.length,2);
  const evidence=JSON.parse(fs.readFileSync(path.join(root,'research/eastlake-north-parking-amap-20261021.json')));assert.equal(evidence.metres,744);assert.equal(evidence.reverse.metres,775);
 });
 

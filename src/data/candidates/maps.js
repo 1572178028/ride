@@ -1,3 +1,6 @@
+import candidates from "./index.js";
+import studies from "../generated/studies.js";
+
 export default [
   {
     id: "westlake-research",
@@ -119,4 +122,7 @@ export default [
     food: [],
     supply: [],
   },
+  ...candidates.filter(c => studies[c.id]).map(({id, title, area}) => ({
+    id, title, area, research: true, ...studies[id],
+  })),
 ];

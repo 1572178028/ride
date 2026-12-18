@@ -52,14 +52,23 @@ for (const r of ROUTES) {
   changedRegions.add(r.region);
 }
 const updateResearchPhotos = (r) => {
+  // Only studies with an explicit road-photo target track scored coverage.
+  const hasTarget = Number.isInteger(r.photoTarget);
   const assigned = photos.filter(
-    (p) => (p.candidateIds || []).includes(r.id) && eligible(p),
+    (p) => p.candidateIds?.includes(r.id) && (!hasTarget || p.matchAssessment) && eligible(p),
   );
-  if (
-    !(assigned.length || (r.photos || []).some((p) => Array.isArray(p.candidateIds))) ||
-    same(r.photos || [], assigned)
-  ) return false;
-  r.photos = assigned;
+  if (!hasTarget && !assigned.length && !r.photos?.some((p) => p.candidateIds))
+    return false;
+  const fields = { photos: assigned };
+  if (hasTarget) {
+    const segments = assigned.filter((p) => p.scope !== "ring" && p.scope !== "detour").length;
+    fields.photoMissing = Math.max(0, r.photoTarget - segments);
+    fields.photoGap = fields.photoMissing
+      ? `路段参考 ${segments}/${r.photoTarget} 张，仍待补 ${fields.photoMissing} 张。`
+      : "";
+  }
+  if (Object.keys(fields).every((key) => same(r[key], fields[key]))) return false;
+  Object.assign(r, fields);
   return true;
 };
 let candidatesChanged = false;

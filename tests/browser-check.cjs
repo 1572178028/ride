@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
-const { ROUTES } = require('../src/data/index.js');
+const { ROUTES, EXPANSION_CANDIDATES } = require('../src/data/index.js');
 const {navCity}=require('../src/shared/navigation.js');
 const routeLookup = Object.fromEntries(ROUTES.map(r => [r.id, r]));
 const testOrigin = process.env.RIDE_TEST_ORIGIN ? new URL(process.env.RIDE_TEST_ORIGIN) : null;
@@ -60,6 +60,102 @@ const server = testOrigin ? null : http.createServer((req, res) => {
       const dimensions = [];
       for (let i = 0, count = await images.count(); i < count; i++) dimensions.push(await readyImage(target, images.nth(i)));
       return dimensions;
+    };
+    const checkResearchCities = async target => {
+      const selected = await target.locator('#map-container svg').getAttribute('data-route');
+      const previousUrl = target.url();
+      const cards = target.locator('#expansion-cards .expansion-card');
+      const suffix = target.viewportSize().width + '-' + (basePath ? 'subpath' : 'root') + '.png';
+      assert.equal(await cards.count(), 13);
+      for (const [city, scores, missing] of [
+        ['wuhan', [75], 2], ['dali', [80, 60], 1], ['xiamen', [], 3],
+        ['guilin', [70], 2], ['chengdu', [60], 3], ['suzhou', [80, 70], 1],
+      ]) {
+        const c = EXPANSION_CANDIDATES.find(row => row.researchCity === city);
+        await target.selectOption('#research-region', city);
+        assert.equal(await cards.count(), 1);
+        assert.equal(await cards.getAttribute('data-research-id'), c.id);
+        assert.equal(await cards.locator(':scope > h3').innerText(), c.title);
+        assert.match(await target.locator('#research-summary').innerText(), /^1 个方向/);
+        assert.ok((await cards.innerText()).includes(c.missing));
+        await cards.locator('.research-evidence > summary').click();
+        for (const note of [c.parkingNote,c.roadNote,c.foodNote]) assert.ok((await cards.innerText()).includes(note));
+        assert.equal(await cards.locator('.research-evidence li a').count(), c.sources.length);
+        assert.equal(await cards.locator('.parking-option, [data-poi], .full-route-open, a[href*="navigation?"], a[href*="direction?"], a[href*="marker?"]').count(),0);
+        const links = await cards.locator('.expansion-links a').evaluateAll(nodes => nodes.map(n => n.href));
+        assert.equal(links.length,2);
+        for (const [i, href] of links.entries()) {
+          const search = new URL(href);
+          assert.equal(search.pathname, i ? '/place/search' : '/search');
+          assert.equal(search.searchParams.get(i ? 'region' : 'city'),c.city);
+          assert.equal(search.searchParams.get(i ? 'query' : 'keyword'),c.query);
+        }
+        const gallery = cards.locator('.route-photos');
+        const figures = gallery.locator('figure');
+        assert.equal(await figures.count(), scores.length);
+        assert.equal(await cards.locator('.photo-open').count(), scores.length);
+        assert.ok((await gallery.innerText()).includes('路段参考 ' + (3 - missing) + '/3 张，仍待补 ' + missing + ' 张'));
+        assert.ok((await cards.locator('.research-evidence').innerText()).includes('道路实拍待补 ' + missing + ' 张'));
+        assert.equal(await gallery.locator('.photo-heading h3').innerText(),
+          city === 'chengdu' ? '整圈参考' : scores.length ? '道路参考' : '实拍待补');
+        if (scores.length) assert.equal(await gallery.locator('.photo-heading span').innerText(), scores.length + ' 张 · 点击放大');
+        for (const [index, score] of scores.entries()) {
+          const photo = c.photos[index];
+          const figure = figures.nth(index);
+          const button = figure.locator('.photo-open');
+          assert.equal(await button.getAttribute('data-photo-owner'), c.id);
+          const prefix = path.join(screenshotDir, 'six-' + photo.id);
+          const checkPhoto = async container => {
+            const img = container.locator('img');
+            assert.deepEqual(await readyImage(target, img, { scroll: true }), [photo.pixelWidth, photo.pixelHeight]);
+            assert.ok(await img.isVisible());
+            assert.equal(await img.evaluate(el => el.currentSrc), new URL(photo.src, url).href);
+            assert.equal(await img.getAttribute('alt'), photo.caption);
+            assert.equal(await container.locator('.photo-match').innerText(), score + '%');
+            const text = await container.innerText();
+            for (const value of [photo.caption, photo.relation, photo.author, photo.date, photo.license, photo.usageScope, photo.downloadDate]) {
+              assert.ok(text.includes(value), photo.id + ' missing ' + value);
+            }
+            if (city === 'chengdu') assert.match(text, /整圈.*不计入.*西南样本/);
+            const source = container.getByRole('link', { name: /来源文章/ });
+            assert.ok(await source.isVisible());
+            assert.equal(await source.getAttribute('href'), photo.source);
+            assert.equal(await container.locator('a').count(), 1);
+            assert.ok(await container.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+            assert.ok(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+          };
+          await checkPhoto(figure);
+          await figure.screenshot({path: prefix + '-thumbnail-' + suffix});
+          await button.click();
+          const dialog = target.locator('#photo-dialog[open]');
+          await checkPhoto(dialog);
+          assert.equal(await dialog.locator('h3').innerText(), photo.caption);
+          await target.screenshot({path: prefix + '-dialog-' + suffix});
+          await dialog.locator('.photo-assessment > summary').click();
+          assert.ok((await dialog.innerText()).includes(photo.matchAssessment.reason));
+          assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+          await dialog.locator('.photo-close').click();
+          assert.equal(await dialog.count(), 0);
+        }
+        await cards.locator('.research-preview > summary').click();
+        const preview = cards.locator('.research-preview img');
+        await readyImage(target, preview, {scroll:true});
+        assert.equal(await preview.evaluate(img => img.src), new URL(c.preview,url).href);
+        const png = cards.locator('.research-preview a[download]');
+        assert.equal(await png.evaluate(a => a.href), new URL(c.previewPng,url).href);
+        const response = await target.request.get(new URL(c.previewPng,url).href);
+        assert.equal(response.status(),200);
+        assert.equal((await response.body()).toString('hex',0,8),'89504e470d0a1a0a');
+        assert.ok(await cards.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+        assert.ok(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        assert.equal(await target.locator('#map-container svg').getAttribute('data-route'),selected);
+        assert.equal(target.url(),previousUrl);
+      }
+      await target.locator('#research-library > summary').click();
+      await target.locator('#research-library > summary').click();
+      assert.equal(await target.locator('#research-region').inputValue(),'suzhou');
+      await target.selectOption('#research-region','all');
+      assert.equal(await cards.count(),13);
     };
     const checkEastlakePhotos = async (target, viewport) => {
       const gallery = target.locator('#route-detail > .route-photos');
@@ -218,7 +314,7 @@ const server = testOrigin ? null : http.createServer((req, res) => {
     assert.ok((await page.locator('#photo-dialog').innerText()).includes('赛事期间'));
     await page.keyboard.press('Escape');
     await select(page,'xianghu-shanshan');
-    assert.ok(await page.locator('.photo-empty').isVisible());
+    assert.ok(await page.locator('#route-detail > .photo-empty').isVisible());
 
     // Switching from a lower detail section must reveal the new route heading.
     const assertRouteTop = async p => {
@@ -282,9 +378,10 @@ const server = testOrigin ? null : http.createServer((req, res) => {
     assert.equal(await download.failure(), null); assert.ok(download.suggestedFilename().endsWith('.png'));
     assert.equal(await page.locator('#research-library').getAttribute('open'), null);
     assert.equal(await page.locator('#expansion-cards').isVisible(), false);
-    assert.equal(await page.locator('#research-count').innerText(), '7');
+    assert.equal(await page.locator('#research-count').innerText(), '13');
     await page.locator('#research-library > summary').click();
     assert.equal(await page.locator('#expansion-cards').isVisible(), true);
+    await checkResearchCities(page);
     await page.selectOption('#research-region', 'jiaxing');
     await page.locator('#research-library > summary').click();
     assert.equal(await page.locator('#expansion-cards').isVisible(), false);
@@ -428,6 +525,7 @@ const server = testOrigin ? null : http.createServer((req, res) => {
     assert.equal(await mobile.locator('#expansion-cards').isVisible(), false);
     await mobile.locator('#research-library > summary').click();
     assert.equal(await mobile.locator('#expansion-cards').isVisible(), true);
+    await checkResearchCities(mobile);
     await mobile.selectOption('#research-region', 'shaoxing'); assert.equal(await mobile.locator('#expansion-cards .expansion-card').count(), 2);
     await mobile.selectOption('#research-region', 'hangzhou'); assert.equal(await mobile.locator('#expansion-cards .expansion-card').count(), 4);
     await select(mobile,'puyang-greenway');

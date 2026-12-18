@@ -9,14 +9,15 @@ from pathlib import Path
 PREFIX = '// Generated geometry; use scripts/build-*.py to update.\nexport default '
 
 
-def update_geometry(root, *, maps=None, paths=None, plans=None, navigation=None):
-    for name, additions in (('maps', maps), ('paths', paths), ('plans', plans), ('navigation', navigation)):
+def update_geometry(root, *, maps=None, paths=None, plans=None, navigation=None, studies=None):
+    for name, additions in (('maps', maps), ('paths', paths), ('plans', plans),
+                            ('navigation', navigation), ('studies', studies)):
         if additions is None:
             continue
         target = Path(root) / 'src/data/generated' / (name + '.js')
         if target.exists():
             text = target.read_text(encoding='utf-8')
-        elif name == 'navigation':
+        elif name in ('navigation', 'studies'):
             text = PREFIX + '{};\n'
         else:
             raise FileNotFoundError(target)

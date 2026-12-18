@@ -8,6 +8,7 @@
 
 - 正式路线：`src/data/routes/<region>.js`，直接维护最终资料。不要通过追加补丁覆盖其他地区。`order.js`记录现有展示顺序；新增方案需加入顺序表，新地区需在`routes/index.js`导入。地区/城市标签在`data/labels.js`。familyId、编号、cityGroup等字段显式保留，统计从实际记录计算。
 - 研究方向：`src/data/candidates/index.js`；路线关联的入口延伸研究放该路线的researchExtensions，不能混入正式路线统计；研究地图在`candidates/maps.js`。
+- 分段研究图由 `scripts/build-six-region-research.py` 从留存快照重建，并经 `scripts/lib/geometry.py` 合并至 `src/data/generated/studies.js`。按候选 ID 关联至 RESEARCH_MAPS，离线渲染器分段画线，不生成正式路径、停车起点或导航分片。浏览器仅加载卡片引用的 SVG 和 PNG。导出命令可在 `--` 后提供地图 ID 以限定范围，见[六地重建步骤](../../research/six-regions-20261216/README.md#快照边界与重建)。
 - 地图几何：`src/data/generated/{maps,paths,plans,metadata}.js`，机器生成的JSON字面量ESM。人工维护research快照和相应Python生成器，通过`scripts/lib/geometry.py`合并生成器拥有的键；未涉及的键必须保留。不要格式化这些大文件，也不要手动编辑坐标。
 - 照片：`research/photo-licenses.json`维护许可、出处、关联ID及评分；`npm run photos:generate`更新当前地区和研究资料中的photos/photoTarget/photoMissing/photoGap字段，保持其余字段。`src/data/photos/catalog.js`保留迁移前历史图片索引，供核查旧关联，不作为新增图片接入口。
 - 导出资源：`assets/maps`、`assets/photos`。数据中的本地src和preview路径相对站点首页，例如assets/photos/example.jpg；不得使用根绝对路径，以兼容项目子路径。
